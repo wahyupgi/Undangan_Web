@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 180" fill="none">
+  <circle cx="90" cy="90" r="80" stroke="#C9A86A" stroke-width="1" stroke-opacity="0.7"/>
+  <circle cx="90" cy="90" r="72" stroke="#C9A86A" stroke-width="0.6" stroke-dasharray="3 4" stroke-opacity="0.8"/>
+  <path d="M90 6L95 14L90 22L85 14Z" stroke="#C9A86A" stroke-width="1"/>
+  <path d="M90 158L95 166L90 174L85 166Z" stroke="#C9A86A" stroke-width="1"/>
+  <text x="90" y="102" text-anchor="middle" font-family="Georgia, serif" font-size="38" fill="#C9A86A" letter-spacing="3">W&amp;E</text>
+</svg>

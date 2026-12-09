@@ -1,0 +1,139 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --color-ivory: #faf6f0;
+  --color-cream: #f2e9dc;
+  --color-champagne: #c9a86a;
+  --color-champagne-light: #e2cca0;
+  --color-champagne-dark: #9b7b43;
+  --color-brown-soft: #6f5846;
+  --color-espresso: #2b211a;
+  --color-charcoal: #1c1510;
+}
+
+@layer base {
+  html {
+    background-color: var(--color-ivory);
+    color: var(--color-espresso);
+    font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+    overflow-x: hidden;
+  }
+
+  body {
+    background-color: var(--color-ivory);
+    color: var(--color-espresso);
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: 'Cormorant Garamond', Georgia, serif;
+  }
+}
+
+/* Custom thin editorial scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: #f2e9dc;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(201, 168, 106, 0.55);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(155, 123, 67, 0.8);
+}
+
+/* Architectural arch frame */
+.arch-frame {
+  border-top-left-radius: 9999px;
+  border-top-right-radius: 9999px;
+  border-bottom-left-radius: 16px;
+  border-bottom-right-radius: 16px;
+}
+
+/* Subtle luxury glassmorphism */
+.ivory-glass {
+  background: rgba(250, 246, 240, 0.78);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+}
+
+.espresso-glass {
+  background: rgba(28, 21, 16, 0.72);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+}
+
+/* Word reveal mask wrapper */
+.reveal-mask {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: top;
+}
+
+.reveal-mask-inner {
+  display: inline-block;
+  will-change: transform, opacity;
+}
+
+/* Ken Burns slow atmospheric drift */
+@keyframes kenBurnsSlow {
+  0% {
+    transform: scale(1) translate3d(0, 0, 0);
+  }
+  50% {
+    transform: scale(1.075) translate3d(-0.8%, -0.8%, 0);
+  }
+  100% {
+    transform: scale(1) translate3d(0, 0, 0);
+  }
+}
+
+.ken-burns {
+  animation: kenBurnsSlow 22s ease-in-out infinite;
+  will-change: transform;
+}
+
+/* Vinyl disc rotation */
+@keyframes discSpin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.animate-disc-spin {
+  animation: discSpin 9s linear infinite;
+}
+
+/* Gold shimmer accent */
+.gold-hairline {
+  background: linear-gradient(
+    90deg,
+    rgba(201, 168, 106, 0) 0%,
+    rgba(201, 168, 106, 0.65) 50%,
+    rgba(201, 168, 106, 0) 100%
+  );
+}
+
+/* Accessibility: honor reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  .ken-burns,
+  .animate-disc-spin {
+    animation: none !important;
+  }
+}

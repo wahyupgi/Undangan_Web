@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 220" fill="none">
+  <rect width="220" height="220" rx="16" fill="#FAF6F0"/>
+  <rect x="10" y="10" width="200" height="200" rx="12" stroke="#C9A86A" stroke-width="1.2"/>
+  <g fill="#2B211A">
+    <!-- Top-left finder -->
+    <rect x="24" y="24" width="48" height="48" rx="4"/>
+    <rect x="32" y="32" width="32" height="32" rx="2" fill="#FAF6F0"/>
+    <rect x="40" y="40" width="16" height="16" rx="2"/>
+    <!-- Top-right finder -->
+    <rect x="148" y="24" width="48" height="48" rx="4"/>
+    <rect x="156" y="32" width="32" height="32" rx="2" fill="#FAF6F0"/>
+    <rect x="164" y="40" width="16" height="16" rx="2"/>
+    <!-- Bottom-left finder -->
+    <rect x="24" y="148" width="48" height="48" rx="4"/>
+    <rect x="32" y="156" width="32" height="32" rx="2" fill="#FAF6F0"/>
+    <rect x="40" y="164" width="16" height="16" rx="2"/>
+    <!-- Data pattern -->
+    <rect x="84" y="28" width="8" height="8"/><rect x="100" y="28" width="16" height="8"/><rect x="128" y="28" width="8" height="16"/>
+    <rect x="84" y="44" width="16" height="8"/><rect x="112" y="44" width="8" height="16"/>
+    <rect x="84" y="60" width="8" height="16"/><rect x="100" y="60" width="16" height="8"/><rect x="128" y="60" width="8" height="8"/>
+    <rect x="28" y="84" width="16" height="8"/><rect x="52" y="84" width="8" height="16"/><rect x="68" y="84" width="8" height="8"/>
+    <rect x="84" y="84" width="52" height="52" rx="6" fill="#C9A86A" fill-opacity="0.25" stroke="#C9A86A" stroke-width="1.5"/>
+    <rect x="148" y="84" width="8" height="16"/><rect x="164" y="84" width="16" height="8"/><rect x="188" y="84" width="8" height="24"/>
+    <rect x="28" y="100" width="8" height="16"/><rect x="44" y="108" width="16" height="8"/><rect x="68" y="108" width="8" height="16"/>
+    <rect x="148" y="112" width="16" height="8"/><rect x="172" y="112" width="8" height="16"/>
+    <rect x="28" y="128" width="24" height="8"/><rect x="60" y="128" width="16" height="8"/>
+    <rect x="148" y="128" width="24" height="8"/><rect x="184" y="128" width="12" height="16"/>
+    <rect x="84" y="148" width="16" height="8"/><rect x="112" y="148" width="16" height="8"/><rect x="136" y="148" width="8" height="24"/>
+    <rect x="84" y="164" width="8" height="16"/><rect x="100" y="164" width="24" height="8"/><rect x="156" y="156" width="24" height="24" rx="2"/>
+    <rect x="164" y="164" width="8" height="8" fill="#FAF6F0"/>
+    <rect x="84" y="188" width="32" height="8"/><rect x="128" y="188" width="16" height="8"/><rect x="156" y="188" width="24" height="8"/><rect x="188" y="180" width="8" height="16"/>
+  </g>
+  <text x="110" y="115" text-anchor="middle" font-family="Georgia, serif" font-size="14" font-weight="bold" fill="#2B211A">QRIS</text>
+</svg>
