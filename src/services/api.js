@@ -117,6 +117,9 @@ export const weddingApi = {
   getGuest(token) {
     return getAction('getGuest', { token })
   },
+  checkRSVP(inviteTo) {
+    return getAction('checkRSVP', { to: inviteTo })
+  },
   getWishes({ limit = 20, offset = 0 } = {}) {
     return getAction('getWishes', { limit, offset })
   },

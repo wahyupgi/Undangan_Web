@@ -120,6 +120,9 @@ function doGet(e) {
     if (action === 'getGuest') {
       return getGuest(params.token);
     }
+    if (action === 'checkRSVP') {
+      return checkRSVP(params.to);
+    }
     if (action === 'getWishes') {
       return getWishes(params);
     }
@@ -305,7 +308,37 @@ function getWishes(params) {
 }
 
 /**
- * Menyimpan atau memperbarui RSVP (upsert berdasarkan guest_id jika bertoken).
+ * Mengecek apakah link ?to=... sudah pernah mengisi RSVP (maksimal 1 kali).
+ */
+function checkRSVP(rawTo) {
+  var inviteSlug = normalizeLinkKey(rawTo);
+  if (!inviteSlug) {
+    return jsonResponse(true, { submitted: false, rsvp: null }, 'No link parameter.', 'OK');
+  }
+
+  var existing = findRsvpByGuestId('TO:' + inviteSlug);
+  if (!existing) {
+    return jsonResponse(true, { submitted: false, rsvp: null }, 'Not submitted yet.', 'OK');
+  }
+
+  return jsonResponse(
+    true,
+    {
+      submitted: true,
+      rsvp: {
+        guest_name: existing.guest_name,
+        attendance_status: existing.attendance_status,
+        guest_count: existing.guest_count,
+        created_at: existing.created_at
+      }
+    },
+    'Already submitted.',
+    'OK'
+  );
+}
+
+/**
+ * Menyimpan RSVP maksimal 1 kali per tautan undangan (token, ?to=, atau nama tamu).
  */
 function submitRSVP(payload) {
   if (isHoneypotTriggered(payload)) {
@@ -313,6 +346,7 @@ function submitRSVP(payload) {
   }
 
   var token = sanitizeToken(payload.token);
+  var inviteTo = sanitizeInputText(payload.invite_to || '', 80);
   var guestName = sanitizeInputText(payload.guest_name, 80);
   var status = String(payload.attendance_status || '').trim().toUpperCase();
   var rawCount = Number(payload.guest_count || 0);
@@ -348,10 +382,39 @@ function submitRSVP(payload) {
       if (!guestName || guestName.length < 2) {
         return jsonResponse(false, null, 'Nama tamu minimal 2 karakter.', 'VALIDATION_ERROR');
       }
-      guestId = 'PUBLIC-' + Utilities.getUuid().slice(0, 8).toUpperCase();
+      var inviteSlug = normalizeLinkKey(inviteTo);
+      guestId = inviteSlug
+        ? 'TO:' + inviteSlug
+        : 'NAME:' + (normalizeLinkKey(guestName) || Utilities.getUuid().slice(0, 8));
     }
 
-    if (isRateLimited('rsvp_' + (token || guestName.toLowerCase()), CONFIG.RATE_LIMIT_WINDOW_SEC)) {
+    var sheet = getSheetOrCreate(SHEETS.RSVP);
+    var existingRowIndex = findRsvpRowIndexByGuestId(sheet, guestId);
+    if (existingRowIndex > 0) {
+      var existingRow = sheet.getRange(existingRowIndex, 1, 1, 7).getValues()[0];
+      return jsonResponse(
+        false,
+        {
+          rsvp: {
+            rsvp_id: String(existingRow[0] || ''),
+            guest_id: String(existingRow[1] || ''),
+            guest_name: String(existingRow[2] || ''),
+            attendance_status: String(existingRow[3] || ''),
+            guest_count: Number(existingRow[4] || 0),
+            created_at: String(existingRow[5] || '')
+          }
+        },
+        'Konfirmasi kehadiran untuk undangan ini sudah tercatat sebelumnya (maksimal 1 kali).',
+        'ALREADY_SUBMITTED'
+      );
+    }
+
+    if (
+      isRateLimited(
+        'rsvp_' + (token || normalizeLinkKey(inviteTo || guestName)),
+        CONFIG.RATE_LIMIT_WINDOW_SEC
+      )
+    ) {
       return jsonResponse(
         false,
         null,
@@ -373,42 +436,18 @@ function submitRSVP(payload) {
       guestCount = rawCount;
     }
 
-    var sheet = getSheetOrCreate(SHEETS.RSVP);
     var nowIso = formatJakartaNow();
-    var existingRowIndex = token ? findRsvpRowIndexByGuestId(sheet, guestId) : -1;
-    var rsvpRecord;
-
-    if (existingRowIndex > 0) {
-      var existingRow = sheet.getRange(existingRowIndex, 1, 1, 7).getValues()[0];
-      var existingCreatedAt = String(existingRow[5] || nowIso);
-      var existingRsvpId = String(existingRow[0] || generateId('RSVP'));
-
-      sheet
-        .getRange(existingRowIndex, 1, 1, 7)
-        .setValues([[existingRsvpId, guestId, guestName, status, guestCount, existingCreatedAt, nowIso]]);
-
-      rsvpRecord = {
-        rsvp_id: existingRsvpId,
-        guest_id: guestId,
-        guest_name: guestName,
-        attendance_status: status,
-        guest_count: guestCount,
-        created_at: existingCreatedAt,
-        updated_at: nowIso
-      };
-    } else {
-      var newRsvpId = generateId('RSVP');
-      sheet.appendRow([newRsvpId, guestId, guestName, status, guestCount, nowIso, nowIso]);
-      rsvpRecord = {
-        rsvp_id: newRsvpId,
-        guest_id: guestId,
-        guest_name: guestName,
-        attendance_status: status,
-        guest_count: guestCount,
-        created_at: nowIso,
-        updated_at: nowIso
-      };
-    }
+    var newRsvpId = generateId('RSVP');
+    sheet.appendRow([newRsvpId, guestId, guestName, status, guestCount, nowIso, nowIso]);
+    var rsvpRecord = {
+      rsvp_id: newRsvpId,
+      guest_id: guestId,
+      guest_name: guestName,
+      attendance_status: status,
+      guest_count: guestCount,
+      created_at: nowIso,
+      updated_at: nowIso
+    };
 
     if (token) {
       CacheService.getScriptCache().remove('guest_' + token);
@@ -947,6 +986,14 @@ function readConfigObject() {
     }
   }
   return configObj;
+}
+
+function normalizeLinkKey(raw) {
+  return String(raw || '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+    .slice(0, 60);
 }
 
 function generateGuestToken(guestName) {

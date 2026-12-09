@@ -188,7 +188,7 @@ describe('Google Apps Script backend (Code.gs VM suite)', () => {
     expect(notFound.code).toBe('GUEST_NOT_FOUND')
   })
 
-  it('submitRSVP performs upsert for tokenized guests and enforces max_guests', () => {
+  it('submitRSVP enforces max 1 submission per link (token & ?to=) and enforces max_guests', () => {
     const guestsSheet = env.sheets.get('Guests')
     guestsSheet.appendRow(['G-10', 'Bapak Wahyu', 'TOKEN_WAHYU', 2, '2027-08-01T09:00:00+07:00'])
 
@@ -204,6 +204,7 @@ describe('Google Apps Script backend (Code.gs VM suite)', () => {
 
     env.cacheStore.clear()
 
+    // First submission succeeds
     const first = env.post({
       action: 'submitRSVP',
       token: 'TOKEN_WAHYU',
@@ -216,6 +217,7 @@ describe('Google Apps Script backend (Code.gs VM suite)', () => {
 
     env.cacheStore.clear()
 
+    // Second submission with same token is rejected with ALREADY_SUBMITTED
     const second = env.post({
       action: 'submitRSVP',
       token: 'TOKEN_WAHYU',
@@ -223,9 +225,43 @@ describe('Google Apps Script backend (Code.gs VM suite)', () => {
       attendance_status: 'NOT_ATTENDING',
       guest_count: 0
     })
-    expect(second.ok).toBe(true)
+    expect(second.ok).toBe(false)
+    expect(second.code).toBe('ALREADY_SUBMITTED')
     expect(env.sheets.get('RSVP')._rows.length).toBe(2)
-    expect(env.sheets.get('RSVP')._rows[1][3]).toBe('NOT_ATTENDING')
+    expect(env.sheets.get('RSVP')._rows[1][3]).toBe('ATTENDING')
+
+    // ?to= named link: checkRSVP initially false, then true after 1st submit, 2nd submit blocked
+    const beforeNamed = env.get({ action: 'checkRSVP', to: 'Bapak Ahmad' })
+    expect(beforeNamed.ok).toBe(true)
+    expect(beforeNamed.data.submitted).toBe(false)
+
+    const namedFirst = env.post({
+      action: 'submitRSVP',
+      invite_to: 'Bapak Ahmad',
+      guest_name: 'Bapak Ahmad',
+      attendance_status: 'ATTENDING',
+      guest_count: 2
+    })
+    expect(namedFirst.ok).toBe(true)
+    expect(env.sheets.get('RSVP')._rows.length).toBe(3)
+
+    const afterNamed = env.get({ action: 'checkRSVP', to: 'Bapak Ahmad' })
+    expect(afterNamed.ok).toBe(true)
+    expect(afterNamed.data.submitted).toBe(true)
+    expect(afterNamed.data.rsvp.guest_name).toBe('Bapak Ahmad')
+
+    env.cacheStore.clear()
+
+    const namedSecond = env.post({
+      action: 'submitRSVP',
+      invite_to: 'Bapak Ahmad',
+      guest_name: 'Bapak Ahmad & Ibu',
+      attendance_status: 'NOT_ATTENDING',
+      guest_count: 0
+    })
+    expect(namedSecond.ok).toBe(false)
+    expect(namedSecond.code).toBe('ALREADY_SUBMITTED')
+    expect(env.sheets.get('RSVP')._rows.length).toBe(3)
   })
 
   it('getWishes filters strictly to APPROVED rows and submitWish escapes formula injection', () => {

@@ -25,19 +25,19 @@
             </div>
           </div>
           <span
-            v-if="existingRsvp"
+            v-if="lockedRsvp"
             class="rounded-full bg-champagne/20 px-3 py-1 text-[11px] font-medium text-brown-espresso"
           >
             {{
-              existingRsvp.attendance_status === 'ATTENDING'
-                ? `Terkonfirmasi Hadir (${existingRsvp.guest_count} org)`
-                : 'Terkonfirmasi Tidak Hadir'
+              lockedRsvp.attendance_status === 'ATTENDING'
+                ? `Hadir (${lockedRsvp.guest_count} org)`
+                : 'Berhalangan'
             }}
           </span>
         </div>
 
         <div
-          v-else-if="showTokenLookup"
+          v-else-if="showTokenLookup && !lockedRsvp"
           class="mb-7 rounded-2xl border border-champagne/30 bg-cream/55 p-4"
         >
           <p class="text-xs font-medium text-brown-espresso">
@@ -67,6 +67,49 @@
           </p>
           <p class="mt-2 text-sm text-brown-soft">
             Silakan buka undangan melalui tautan unik Anda atau masukkan kode token di atas.
+          </p>
+        </div>
+
+        <!-- Locked State: Already Submitted (Max 1x per link) -->
+        <div
+          v-else-if="lockedRsvp"
+          class="rounded-2xl border border-champagne/40 bg-cream/55 p-6 text-center sm:p-8"
+          data-testid="rsvp-locked-card"
+        >
+          <div
+            class="mx-auto flex h-12 w-12 items-center justify-center rounded-full border border-champagne/50 bg-ivory text-emerald-700"
+          >
+            <CheckCircle2 class="h-6 w-6" />
+          </div>
+
+          <p class="mt-4 text-[11px] font-semibold uppercase tracking-[0.24em] text-champagne-dark">
+            Konfirmasi Tercatat
+          </p>
+          <h3 class="mt-1.5 font-serif text-2xl font-medium text-brown-espresso sm:text-3xl">
+            Terima Kasih, {{ lockedRsvp.guest_name || form.guest_name || displayName }}
+          </h3>
+
+          <div
+            class="mx-auto mt-5 inline-flex items-center gap-2 rounded-full border border-champagne/45 bg-ivory px-5 py-2 text-xs font-medium text-brown-espresso"
+          >
+            <span
+              class="h-2 w-2 rounded-full"
+              :class="
+                lockedRsvp.attendance_status === 'ATTENDING' ? 'bg-emerald-600' : 'bg-brown-soft'
+              "
+            />
+            <span>
+              {{
+                lockedRsvp.attendance_status === 'ATTENDING'
+                  ? `InsyaAllah Hadir · ${lockedRsvp.guest_count} Orang`
+                  : 'Berhalangan Hadir'
+              }}
+            </span>
+          </div>
+
+          <p class="mx-auto mt-5 max-w-md text-xs leading-relaxed text-brown-soft">
+            Konfirmasi kehadiran untuk tautan undangan ini sudah kami simpan (maksimal 1 kali
+            pengisian agar data tidak ganda).
           </p>
         </div>
 
@@ -149,14 +192,6 @@
           </div>
 
           <div
-            v-if="submitSuccessMessage"
-            class="flex items-start gap-2.5 rounded-xl border border-emerald-300 bg-emerald-50 p-4 text-xs text-emerald-900"
-          >
-            <CheckCircle2 class="mt-0.5 h-4 w-4 shrink-0 text-emerald-700" />
-            <span>{{ submitSuccessMessage }}</span>
-          </div>
-
-          <div
             v-if="apiNotice"
             class="rounded-xl border border-amber-300 bg-amber-50 p-3.5 text-xs text-amber-900"
           >
@@ -167,11 +202,11 @@
             type="submit"
             variant="dark"
             class="w-full py-4"
-            :loading="isSubmitting"
+            :loading="isSubmitting || isCheckingExisting"
             data-testid="rsvp-submit-btn"
           >
             <Send class="h-4 w-4" />
-            <span>{{ existingRsvp ? 'Perbarui Konfirmasi Kehadiran' : 'Kirim Konfirmasi Kehadiran' }}</span>
+            <span>Kirim Konfirmasi Kehadiran</span>
           </AnimatedButton>
         </form>
       </div>
@@ -180,17 +215,18 @@
 </template>
 
 <script setup>
-import { ref, reactive, computed, watch } from 'vue'
+import { ref, reactive, computed, watch, onMounted } from 'vue'
 import { BadgeCheck, Check, X, Send, CheckCircle2 } from 'lucide-vue-next'
 import { weddingConfig } from '@/config/wedding'
 import { weddingApi, isApiConfigured } from '@/services/api'
-import { validateRsvpPayload } from '@/utils/sanitize'
+import { buildInviteLinkSlug, validateRsvpPayload } from '@/utils/sanitize'
 import { useGuestContext } from '@/composables/useGuestContext'
 import { useToast } from '@/composables/useToast'
 import SectionHeading from '@/components/ui/SectionHeading.vue'
 import AnimatedButton from '@/components/ui/AnimatedButton.vue'
 
 const {
+  displayName,
   rawToParam,
   token,
   verifiedGuest,
@@ -217,16 +253,45 @@ const form = reactive({
 })
 
 const isSubmitting = ref(false)
+const isCheckingExisting = ref(false)
 const formErrors = ref([])
-const submitSuccessMessage = ref('')
 const apiNotice = ref('')
+const localRecordedRsvp = ref(null)
+
+const storageKey = computed(() => {
+  if (token.value) return `wedding_rsvp_tok_${token.value}`
+  const slug = buildInviteLinkSlug(rawToParam.value)
+  if (slug) return `wedding_rsvp_to_${slug}`
+  return 'wedding_rsvp_direct'
+})
+
+const lockedRsvp = computed(() => existingRsvp.value || localRecordedRsvp.value)
 
 const guestOptions = computed(() => {
   return Array.from({ length: maxGuests.value }, (_, i) => i + 1)
 })
 
+const readStoredRsvp = () => {
+  if (typeof window === 'undefined') return null
+  try {
+    const raw = window.localStorage.getItem(storageKey.value)
+    return raw ? JSON.parse(raw) : null
+  } catch {
+    return null
+  }
+}
+
+const persistStoredRsvp = (record) => {
+  if (typeof window === 'undefined' || !record) return
+  try {
+    window.localStorage.setItem(storageKey.value, JSON.stringify(record))
+  } catch {
+    // Abaikan jika storage diblokir browser
+  }
+}
+
 watch(
-  [verifiedGuest, existingRsvp, rawToParam],
+  [verifiedGuest, existingRsvp, rawToParam, storageKey],
   () => {
     if (verifiedGuest.value?.guest_name) {
       form.guest_name = verifiedGuest.value.guest_name
@@ -235,12 +300,28 @@ watch(
     }
 
     if (existingRsvp.value) {
-      form.attendance_status = existingRsvp.value.attendance_status || 'ATTENDING'
-      form.guest_count = existingRsvp.value.guest_count || 1
+      persistStoredRsvp(existingRsvp.value)
+    } else {
+      const stored = readStoredRsvp()
+      if (stored) {
+        localRecordedRsvp.value = stored
+      }
     }
   },
   { immediate: true }
 )
+
+onMounted(async () => {
+  if (!token.value && rawToParam.value && !lockedRsvp.value && isApiConfigured()) {
+    isCheckingExisting.value = true
+    const res = await weddingApi.checkRSVP(rawToParam.value)
+    isCheckingExisting.value = false
+    if (res.ok && res.data?.submitted && res.data?.rsvp) {
+      localRecordedRsvp.value = res.data.rsvp
+      persistStoredRsvp(res.data.rsvp)
+    }
+  }
+})
 
 const setStatus = (status) => {
   form.attendance_status = status
@@ -260,14 +341,14 @@ const handleVerifyToken = async () => {
 }
 
 const handleSubmit = async () => {
-  if (isSubmitting.value) return
+  if (isSubmitting.value || lockedRsvp.value) return
   formErrors.value = []
-  submitSuccessMessage.value = ''
   apiNotice.value = ''
 
   const check = validateRsvpPayload(
     {
       token: token.value,
+      invite_to: rawToParam.value,
       guest_name: form.guest_name,
       attendance_status: form.attendance_status,
       guest_count: form.attendance_status === 'ATTENDING' ? form.guest_count : 0,
@@ -293,17 +374,28 @@ const handleSubmit = async () => {
 
   if (res.ok) {
     const saved = res.data?.rsvp || {
+      guest_name: check.sanitized.guest_name,
       attendance_status: check.sanitized.attendance_status,
       guest_count: check.sanitized.guest_count
     }
+    localRecordedRsvp.value = saved
+    persistStoredRsvp(saved)
     if (isVerified.value) {
       setExistingRsvp(saved)
     }
-    submitSuccessMessage.value =
-      check.sanitized.attendance_status === 'ATTENDING'
-        ? 'Terima kasih! Konfirmasi kehadiran Anda telah tercatat di sistem undangan kami.'
-        : 'Terima kasih atas konfirmasinya. Doa restu Anda tetap sangat berarti bagi kami.'
     showToast('RSVP berhasil disimpan.', 'success')
+  } else if (res.code === 'ALREADY_SUBMITTED') {
+    const existing = res.data?.rsvp || {
+      guest_name: check.sanitized.guest_name,
+      attendance_status: check.sanitized.attendance_status,
+      guest_count: check.sanitized.guest_count
+    }
+    localRecordedRsvp.value = existing
+    persistStoredRsvp(existing)
+    if (isVerified.value) {
+      setExistingRsvp(existing)
+    }
+    showToast('Konfirmasi untuk undangan ini sudah tercatat sebelumnya.', 'info')
   } else {
     formErrors.value = [res.error || 'Gagal menyimpan RSVP. Silakan coba kembali.']
     showToast('Gagal menyimpan RSVP.', 'error')

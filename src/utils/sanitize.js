@@ -61,6 +61,14 @@ export function sanitizeToken(value) {
     .slice(0, 64)
 }
 
+export function buildInviteLinkSlug(value) {
+  return String(value || '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+    .slice(0, 60)
+}
+
 export function validateRsvpPayload(payload, maxAllowedGuests = 2) {
   const errors = []
   const guestName = sanitizeName(payload?.guest_name, 80)
@@ -92,6 +100,7 @@ export function validateRsvpPayload(payload, maxAllowedGuests = 2) {
     errors,
     sanitized: {
       token: sanitizeToken(payload?.token || ''),
+      invite_to: sanitizeUrlParam(payload?.invite_to || '', 80),
       guest_name: guestName,
       attendance_status: status,
       guest_count: guestCount,

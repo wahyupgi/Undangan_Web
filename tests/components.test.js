@@ -63,9 +63,27 @@ describe('Wedding Invitation Vue components', () => {
   })
 
   it('RsvpSection shows validation error when submitting empty guest name', async () => {
+    window.localStorage.clear()
     const wrapper = mount(RsvpSection)
     await wrapper.find('[data-testid="rsvp-form"]').trigger('submit.prevent')
     expect(wrapper.text()).toContain('Nama tamu minimal 2 karakter.')
+  })
+
+  it('RsvpSection locks form when link already has a recorded RSVP', async () => {
+    window.localStorage.setItem(
+      'wedding_rsvp_direct',
+      JSON.stringify({
+        guest_name: 'Bapak Ahmad',
+        attendance_status: 'ATTENDING',
+        guest_count: 2
+      })
+    )
+    const wrapper = mount(RsvpSection)
+    await nextTick()
+    expect(wrapper.find('[data-testid="rsvp-locked-card"]').exists()).toBe(true)
+    expect(wrapper.find('[data-testid="rsvp-form"]').exists()).toBe(false)
+    expect(wrapper.text()).toContain('Bapak Ahmad')
+    window.localStorage.clear()
   })
 
   it('WishesSection loads fallback preview wishes and allows local preview wish submission', async () => {
