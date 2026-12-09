@@ -89,7 +89,7 @@
               maxlength="80"
               :readonly="isVerified"
               required
-              placeholder="Contoh: Bapak Wahyu Santoso"
+              placeholder="Contoh: Bapak Ahmad &amp; Ibu"
               class="mt-2 w-full rounded-xl border border-champagne/40 bg-cream/35 px-4 py-3 text-sm text-brown-espresso placeholder:text-brown-soft/50 focus:border-champagne focus:bg-ivory focus:outline-none read-only:bg-cream/60"
             />
           </div>
@@ -206,7 +206,7 @@ const {
 const { showToast } = useToast()
 
 const requireToken = computed(() => weddingConfig.features.requireTokenForRsvp)
-const showTokenLookup = computed(() => !isVerified.value)
+const showTokenLookup = computed(() => requireToken.value && !isVerified.value)
 const manualTokenInput = ref('')
 
 const form = reactive({
