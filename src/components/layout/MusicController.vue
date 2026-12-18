@@ -2,7 +2,8 @@
   <button
     v-if="enabled"
     type="button"
-    class="animate-float-in-down fixed right-4 top-4 z-40 flex items-center gap-2.5 rounded-full border border-champagne/40 bg-brown-charcoal/80 p-1.5 pr-3.5 text-ivory shadow-editorial backdrop-blur-md transition-transform duration-300 hover:scale-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-champagne sm:right-6 sm:top-6"
+    class="animate-float-in-down fixed right-4 top-4 z-40 flex items-center gap-2.5 rounded-full border bg-brown-charcoal/80 p-1.5 pr-3.5 text-ivory backdrop-blur-md transition-all duration-300 hover:scale-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-champagne sm:right-6 sm:top-6"
+    :class="isPlaying ? 'border-champagne/70 shadow-glow' : 'border-champagne/40 shadow-editorial'"
     :aria-label="isPlaying ? 'Jeda musik latar' : 'Putar musik latar'"
     :title="trackTitle"
     @click="toggle"

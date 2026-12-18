@@ -6,6 +6,8 @@
     role="dialog"
     aria-modal="true"
     aria-label="Sampul Undangan Pernikahan"
+    @mousemove="onCoverMove"
+    @mouseleave="onCoverLeave"
   >
     <!-- Split Silk Curtains -->
     <div
@@ -40,9 +42,17 @@
       <div class="absolute inset-0 bg-gradient-to-l from-brown-charcoal/80 via-brown-charcoal/45 to-brown-charcoal/70" />
     </div>
 
-    <!-- Ambient Radial Vignette & Aurora Glow -->
+    <!-- Ambient Radial Vignette, Volumetric Sunbeams & Aurora Glow -->
     <div
       class="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(201,168,106,0.14)_0%,rgba(28,21,16,0.75)_72%)]"
+    />
+    <div
+      class="light-beam light-beam-1 absolute -top-1/3 left-[10%] h-[160%] w-40"
+      aria-hidden="true"
+    />
+    <div
+      class="light-beam light-beam-2 absolute -top-1/4 right-[14%] h-[150%] w-32"
+      aria-hidden="true"
     />
     <div
       class="aurora-orb absolute left-1/2 top-1/3 h-80 w-80 -translate-x-1/2 rounded-full bg-champagne/15"
@@ -79,7 +89,7 @@
 
       <h1
         data-cover-typo
-        class="mt-4 font-serif text-5xl font-normal tracking-tight text-ivory sm:text-7xl"
+        class="text-gold-foil mt-4 font-serif text-5xl font-normal tracking-tight sm:text-7xl"
       >
         {{ weddingConfig.couple.displayTitle }}
       </h1>
@@ -96,7 +106,7 @@
       <!-- Dynamic Guest Greeting -->
       <div
         ref="cardEl"
-        class="w-full max-w-sm rounded-2xl border border-champagne/30 bg-brown-charcoal/55 px-6 py-5 backdrop-blur-md"
+        class="luxury-border-glow w-full max-w-sm rounded-2xl border border-champagne/30 bg-brown-charcoal/55 px-6 py-5 backdrop-blur-md"
       >
         <p class="text-[10px] uppercase tracking-[0.28em] text-champagne-light">
           Kepada Yth. Bapak/Ibu/Saudara/i
@@ -140,6 +150,7 @@
 import { ref, onMounted, onUnmounted } from 'vue'
 import { MailOpen, BadgeCheck } from 'lucide-vue-next'
 import { weddingConfig } from '@/config/wedding'
+import { gsap, shouldAnimate } from '@/animations/gsapSetup'
 import { createGsapContext } from '@/animations/gsapSetup'
 import { animateCoverEntrance, animateCoverOpen } from '@/animations/choreographies'
 import ResponsivePicture from '@/components/ui/ResponsivePicture.vue'
@@ -183,6 +194,28 @@ const seamEl = ref(null)
 const flashEl = ref(null)
 const isOpening = ref(false)
 let ctx = null
+
+const onCoverMove = (e) => {
+  if (isOpening.value || !shouldAnimate() || e.pointerType === 'touch') return
+  const rect = rootEl.value?.getBoundingClientRect?.()
+  if (!rect || !rect.width || !rect.height) return
+  const nx = (e.clientX - rect.left) / rect.width - 0.5
+  const ny = (e.clientY - rect.top) / rect.height - 0.5
+  if (contentEl.value) {
+    gsap.to(contentEl.value, {
+      x: nx * 14,
+      y: ny * 10,
+      duration: 0.7,
+      ease: 'power2.out',
+      overwrite: 'auto'
+    })
+  }
+}
+
+const onCoverLeave = () => {
+  if (isOpening.value || !shouldAnimate() || !contentEl.value) return
+  gsap.to(contentEl.value, { x: 0, y: 0, duration: 0.7, ease: 'power3.out', overwrite: 'auto' })
+}
 
 onMounted(() => {
   if (!props.visible) return

@@ -2,7 +2,7 @@
   <canvas
     v-if="enabled"
     ref="canvasEl"
-    class="pointer-events-none fixed inset-0 z-20"
+    class="pointer-events-none fixed inset-0 z-[55]"
     aria-hidden="true"
   />
 </template>

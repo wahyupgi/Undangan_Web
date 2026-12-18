@@ -21,8 +21,9 @@
           v-for="item in timeUnits"
           :key="item.label"
           data-flip-card
-          class="spotlight-card rounded-2xl border border-champagne/30 bg-ivory/5 px-4 py-7 backdrop-blur-md transition-colors duration-300 hover:border-champagne/55 sm:py-9"
-          @mousemove="onSpotlightMove"
+          class="spotlight-card tilt-card rounded-2xl border border-champagne/30 bg-ivory/5 px-4 py-7 backdrop-blur-md transition-colors duration-300 hover:border-champagne/55 sm:py-9"
+          @mousemove="onCardMove"
+          @mouseleave="onTiltLeave"
         >
           <p class="font-serif text-5xl font-medium tracking-tight text-champagne-light sm:text-6xl">
             <Transition name="digit-flip" mode="out-in">
@@ -63,6 +64,7 @@ import { buildGoogleCalendarUrl, downloadIcsFile } from '@/utils/calendar'
 import { padTwo } from '@/utils/formatters'
 import { useToast } from '@/composables/useToast'
 import { useSpotlight } from '@/composables/useSpotlight'
+import { useTilt3D } from '@/composables/useTilt3D'
 import { createGsapContext } from '@/animations/gsapSetup'
 import { animateFlipCountdown } from '@/animations/choreographies'
 import SectionHeading from '@/components/ui/SectionHeading.vue'
@@ -76,6 +78,12 @@ let ctx = null
 const { remaining } = useCountdown(() => weddingConfig.wedding.dateIso)
 const { showToast } = useToast()
 const { onSpotlightMove } = useSpotlight()
+const { onTiltMove, onTiltLeave } = useTilt3D({ maxTilt: 8, scale: 1.02 })
+
+const onCardMove = (e) => {
+  onSpotlightMove(e)
+  onTiltMove(e)
+}
 
 const timeUnits = computed(() => [
   { label: 'Hari', value: padTwo(remaining.value.days) },

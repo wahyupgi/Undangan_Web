@@ -12,7 +12,9 @@
         <article class="lg:col-span-5">
           <div
             ref="groomPhotoEl"
-            class="arch-frame group relative aspect-[3/4] overflow-hidden border border-champagne/30 bg-sand shadow-editorial"
+            class="arch-frame tilt-card group relative aspect-[3/4] overflow-hidden border border-champagne/30 bg-sand shadow-editorial"
+            @mousemove="onTiltMove"
+            @mouseleave="onTiltLeave"
           >
             <div data-parallax-img class="h-full w-full">
               <ResponsivePicture
@@ -71,7 +73,7 @@
           <div data-amp-line class="hidden h-24 w-px origin-bottom bg-champagne/40 lg:block" />
           <span
             data-amp-glyph
-            class="animate-float-gentle my-4 inline-block font-script text-7xl text-champagne sm:text-8xl"
+            class="animate-float-gentle text-gold-foil my-4 inline-block font-script text-7xl sm:text-8xl"
           >
             &amp;
           </span>
@@ -82,7 +84,9 @@
         <article class="lg:col-span-5">
           <div
             ref="bridePhotoEl"
-            class="arch-frame group relative aspect-[3/4] overflow-hidden border border-champagne/30 bg-sand shadow-editorial"
+            class="arch-frame tilt-card group relative aspect-[3/4] overflow-hidden border border-champagne/30 bg-sand shadow-editorial"
+            @mousemove="onTiltMove"
+            @mouseleave="onTiltLeave"
           >
             <div data-parallax-img class="h-full w-full">
               <ResponsivePicture
@@ -146,8 +150,11 @@ import { Instagram, MapPin } from 'lucide-vue-next'
 import { weddingConfig } from '@/config/wedding'
 import { createGsapContext } from '@/animations/gsapSetup'
 import { animateCurtainImage, animateCoupleDetails } from '@/animations/choreographies'
+import { useTilt3D } from '@/composables/useTilt3D'
 import SectionHeading from '@/components/ui/SectionHeading.vue'
 import ResponsivePicture from '@/components/ui/ResponsivePicture.vue'
+
+const { onTiltMove, onTiltLeave } = useTilt3D({ maxTilt: 6, scale: 1.015 })
 
 const bride = computed(() => weddingConfig.couple.bride)
 const groom = computed(() => weddingConfig.couple.groom)

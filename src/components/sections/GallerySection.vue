@@ -37,20 +37,43 @@
             <p class="mt-1 font-serif text-lg">{{ item.caption }}</p>
           </div>
           <span
+            class="pointer-events-none absolute left-3 top-3 h-4 w-4 border-l border-t border-champagne-light/70 opacity-0 transition-all duration-500 group-hover:scale-100 group-hover:opacity-100"
+            aria-hidden="true"
+          />
+          <span
+            class="pointer-events-none absolute bottom-3 right-3 h-4 w-4 border-b border-r border-champagne-light/70 opacity-0 transition-all duration-500 group-hover:scale-100 group-hover:opacity-100"
+            aria-hidden="true"
+          />
+          <span
             class="absolute right-4 top-4 flex h-9 w-9 items-center justify-center rounded-full bg-brown-charcoal/65 text-ivory opacity-0 backdrop-blur-sm transition-opacity group-hover:opacity-100"
           >
             <Expand class="h-4 w-4" />
           </span>
         </button>
       </div>
+
+      <!-- Horizontal Showcase Progress Rail -->
+      <div class="mx-auto mt-5 max-w-6xl px-10">
+        <div class="h-px w-full overflow-hidden bg-champagne/20">
+          <div
+            data-h-progress
+            class="h-full w-full origin-left scale-x-0 bg-gradient-to-r from-champagne-dark via-champagne to-champagne-light"
+          />
+        </div>
+      </div>
     </div>
 
     <!-- Interactive Swiper Slider (Mobile / Tablet & Direct Swipe) -->
     <div class="mx-auto mt-12 max-w-6xl px-6 sm:px-10 lg:mt-20">
-      <div class="mb-6 flex items-center justify-between">
-        <p class="text-xs uppercase tracking-[0.26em] text-champagne-dark">
-          Curated Highlights
-        </p>
+      <div class="mb-6 flex items-center justify-between gap-4">
+        <div class="flex items-center gap-3">
+          <p class="text-xs uppercase tracking-[0.26em] text-champagne-dark">
+            Curated Highlights
+          </p>
+          <span class="rounded-full border border-champagne/35 bg-cream/75 px-2.5 py-0.5 text-[10px] font-medium tabular-nums tracking-[0.18em] text-brown-espresso">
+            {{ String(activeSlideIndex + 1).padStart(2, '0') }} / {{ String(weddingConfig.gallery.length).padStart(2, '0') }}
+          </span>
+        </div>
         <div class="flex items-center gap-2">
           <button
             ref="swiperPrevEl"
@@ -71,7 +94,7 @@
         </div>
       </div>
 
-      <div ref="swiperEl" class="swiper overflow-hidden rounded-2xl">
+      <div ref="swiperEl" class="swiper editorial-swiper overflow-hidden rounded-2xl">
         <div class="swiper-wrapper">
           <div
             v-for="(item, idx) in weddingConfig.gallery"
@@ -164,6 +187,7 @@ const swiperNextEl = ref(null)
 
 const lightboxOpen = ref(false)
 const lightboxIndex = ref(0)
+const activeSlideIndex = ref(0)
 
 let swiperInstance = null
 let gsapCtx = null
@@ -188,6 +212,11 @@ onMounted(() => {
       breakpoints: {
         640: { slidesPerView: 2.1, spaceBetween: 20 },
         1024: { slidesPerView: 3, spaceBetween: 24 }
+      },
+      on: {
+        slideChange: (swiper) => {
+          activeSlideIndex.value = swiper.realIndex ?? swiper.activeIndex ?? 0
+        }
       }
     })
   }

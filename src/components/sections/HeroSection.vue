@@ -23,6 +23,14 @@
         class="aurora-orb absolute right-[12%] top-[18%] h-72 w-72 rounded-full bg-champagne/20"
         aria-hidden="true"
       />
+      <div
+        class="light-beam light-beam-1 absolute -top-1/3 left-[18%] h-[165%] w-48"
+        aria-hidden="true"
+      />
+      <div
+        class="light-beam light-beam-2 absolute -top-1/4 right-[8%] h-[155%] w-36"
+        aria-hidden="true"
+      />
     </div>
 
     <!-- Editorial Foreground Content -->
@@ -40,17 +48,32 @@
         </p>
 
         <h2
-          data-hero-reveal
           class="mt-5 font-serif text-6xl font-normal leading-[0.95] tracking-tight text-ivory sm:text-8xl lg:text-[7rem]"
         >
-          {{ weddingConfig.couple.groom.shortName }}
+          <span class="inline-block">
+            <span
+              v-for="(ch, idx) in groomChars"
+              :key="`g-${idx}`"
+              class="reveal-mask"
+            >
+              <span data-hero-char class="reveal-mask-inner">{{ ch === ' ' ? '\u00A0' : ch }}</span>
+            </span>
+          </span>
           <span
             data-hero-amp
-            class="inline-block font-script text-5xl text-champagne-light sm:text-7xl lg:text-8xl"
+            class="text-gold-foil mx-2 inline-block font-script text-5xl sm:mx-3 sm:text-7xl lg:text-8xl"
           >
             &amp;
           </span>
-          {{ weddingConfig.couple.bride.shortName }}
+          <span class="inline-block">
+            <span
+              v-for="(ch, idx) in brideChars"
+              :key="`b-${idx}`"
+              class="reveal-mask"
+            >
+              <span data-hero-char class="reveal-mask-inner">{{ ch === ' ' ? '\u00A0' : ch }}</span>
+            </span>
+          </span>
         </h2>
 
         <div
@@ -119,6 +142,9 @@ let ctx = null
 let revealCtx = null
 const { prefersReducedMotion } = useReducedMotion()
 const { scrollTo } = useLenis()
+
+const groomChars = computed(() => Array.from(weddingConfig.couple.groom.shortName || ''))
+const brideChars = computed(() => Array.from(weddingConfig.couple.bride.shortName || ''))
 
 const enableKenBurns = computed(
   () => weddingConfig.animations.enableKenBurns && !prefersReducedMotion.value

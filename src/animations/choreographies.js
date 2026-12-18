@@ -139,6 +139,7 @@ export function animateHeroReveal(scopeEl) {
   const bgLayer = scopeEl.querySelector('[data-hero-bg]')
   const lineEl = scopeEl.querySelector('[data-hero-line]')
   const revealItems = scopeEl.querySelectorAll('[data-hero-reveal]')
+  const heroChars = scopeEl.querySelectorAll('[data-hero-char]')
   const ampEl = scopeEl.querySelector('[data-hero-amp]')
 
   const tl = gsap.timeline({ defaults: { ease: 'expo.out' } })
@@ -174,6 +175,23 @@ export function animateHeroReveal(scopeEl) {
         clearProps: 'transform,opacity,filter'
       },
       0.14
+    )
+  }
+
+  if (heroChars.length) {
+    tl.fromTo(
+      heroChars,
+      { yPercent: 115, rotateZ: 4, opacity: 0 },
+      {
+        yPercent: 0,
+        rotateZ: 0,
+        opacity: 1,
+        duration: 0.95,
+        stagger: 0.04,
+        ease: 'expo.out',
+        clearProps: 'transform,opacity'
+      },
+      0.24
     )
   }
 
@@ -385,6 +403,22 @@ export function animateWordReveal(containerEl, triggerEl, scopeEl) {
           trigger: triggerEl || containerEl,
           start: 'top 82%',
           once: true
+        }
+      }
+    )
+
+    gsap.fromTo(
+      words,
+      { color: 'rgba(111, 88, 70, 0.56)' },
+      {
+        color: '#2B211A',
+        stagger: 0.04,
+        ease: 'none',
+        scrollTrigger: {
+          trigger: containerEl,
+          start: 'top 78%',
+          end: 'center 42%',
+          scrub: 0.5
         }
       }
     )
@@ -750,6 +784,7 @@ export function animateStoryTimeline(scopeEl) {
   if (!shouldAnimate() || !scopeEl) return
 
   const linePath = scopeEl.querySelector('[data-story-line]')
+  const travelerOrb = scopeEl.querySelector('[data-story-orb]')
   if (linePath && typeof linePath.getTotalLength === 'function') {
     const len = linePath.getTotalLength()
     gsap.set(linePath, { strokeDasharray: len, strokeDashoffset: len })
@@ -763,6 +798,24 @@ export function animateStoryTimeline(scopeEl) {
         scrub: 0.5
       }
     })
+  }
+
+  if (travelerOrb) {
+    gsap.fromTo(
+      travelerOrb,
+      { top: '0%', opacity: 0 },
+      {
+        top: '100%',
+        opacity: 1,
+        ease: 'none',
+        scrollTrigger: {
+          trigger: scopeEl,
+          start: 'top 65%',
+          end: 'bottom 75%',
+          scrub: 0.5
+        }
+      }
+    )
   }
 
   const chapters = scopeEl.querySelectorAll('[data-story-chapter]')
@@ -851,6 +904,7 @@ export function animateHorizontalShowcase(wrapperEl, trackEl) {
 
       const cards = trackEl.querySelectorAll('[data-h-card]')
       const imgs = trackEl.querySelectorAll('[data-h-img]')
+      const progressBar = wrapperEl.querySelector('[data-h-progress]')
       const skewTo = cards.length
         ? gsap.quickTo(cards, 'skewX', { duration: 0.45, ease: 'power3.out' })
         : null
@@ -866,6 +920,9 @@ export function animateHorizontalShowcase(wrapperEl, trackEl) {
           scrub: 0.85,
           invalidateOnRefresh: true,
           onUpdate: (self) => {
+            if (progressBar) {
+              gsap.set(progressBar, { scaleX: self.progress })
+            }
             if (!skewTo) return
             const velocity = self.getVelocity() / 420
             const clamped = Math.max(-2.8, Math.min(2.8, velocity))
@@ -1041,4 +1098,15 @@ export function animateClosingAperture(scopeEl) {
       }
     )
   }
+
+  ScrollTrigger.create({
+    trigger: scopeEl,
+    start: 'top 60%',
+    once: true,
+    onEnter: () => {
+      if (typeof window !== 'undefined') {
+        window.dispatchEvent(new CustomEvent('wedding:celebrate', { detail: { amount: 28 } }))
+      }
+    }
+  })
 }

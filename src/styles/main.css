@@ -404,6 +404,189 @@
   transform: scale(1.03);
 }
 
+/* Metallic gold-foil text shimmer */
+@keyframes goldFoilSweep {
+  0%,
+  100% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+}
+
+.text-gold-foil {
+  color: var(--color-champagne-light);
+  background-image: linear-gradient(
+    115deg,
+    #b7924f 0%,
+    #e2cca0 24%,
+    #fff4dc 48%,
+    #c9a86a 72%,
+    #e2cca0 100%
+  );
+  background-size: 240% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: goldFoilSweep 7s ease-in-out infinite;
+}
+
+/* Volumetric cinema sunbeams */
+@keyframes beamSweep {
+  0%,
+  100% {
+    transform: translate3d(-4%, -2%, 0) rotate(-24deg) scaleY(1);
+    opacity: 0.24;
+  }
+  50% {
+    transform: translate3d(5%, 3%, 0) rotate(-20deg) scaleY(1.08);
+    opacity: 0.44;
+  }
+}
+
+.light-beam {
+  pointer-events: none;
+  mix-blend-mode: screen;
+  filter: blur(28px);
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(226, 204, 160, 0.14) 35%,
+    rgba(250, 246, 240, 0.22) 50%,
+    rgba(226, 204, 160, 0.14) 65%,
+    transparent 100%
+  );
+  animation: beamSweep 14s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+.light-beam-1 {
+  animation-duration: 14s;
+}
+
+.light-beam-2 {
+  animation-duration: 19s;
+  animation-delay: -6s;
+}
+
+/* Animated conic champagne border glow */
+@property --glow-angle {
+  syntax: '<angle>';
+  initial-value: 0deg;
+  inherits: false;
+}
+
+@keyframes borderAngleSpin {
+  to {
+    --glow-angle: 360deg;
+  }
+}
+
+.luxury-border-glow {
+  position: relative;
+}
+
+.luxury-border-glow::after {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  padding: 1px;
+  pointer-events: none;
+  background: conic-gradient(
+    from var(--glow-angle, 0deg),
+    transparent 0deg,
+    rgba(226, 204, 160, 0.55) 55deg,
+    transparent 130deg,
+    rgba(201, 168, 106, 0.35) 220deg,
+    transparent 300deg
+  );
+  -webkit-mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  opacity: 0.72;
+  animation: borderAngleSpin 10s linear infinite;
+}
+
+/* 3D tilt specular glare layer */
+.tilt-card {
+  position: relative;
+  transform-style: preserve-3d;
+  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+
+.tilt-card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: var(--glare-o, 0);
+  background: radial-gradient(
+    260px circle at var(--glare-x, 50%) var(--glare-y, 50%),
+    rgba(255, 248, 232, 0.24),
+    transparent 65%
+  );
+  transition: opacity 0.3s ease;
+  z-index: 3;
+}
+
+/* Editorial marquee ribbon */
+@keyframes marqueeScroll {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.marquee-track {
+  display: flex;
+  width: max-content;
+  animation: marqueeScroll 32s linear infinite;
+  will-change: transform;
+}
+
+.marquee-wrapper:hover .marquee-track {
+  animation-play-state: paused;
+}
+
+/* Swiper editorial slide depth */
+.editorial-swiper .swiper-slide {
+  transition:
+    transform 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.55s ease;
+  transform: scale(0.94);
+  opacity: 0.78;
+}
+
+.editorial-swiper .swiper-slide-active,
+.editorial-swiper .swiper-slide-next {
+  transform: scale(1);
+  opacity: 1;
+}
+
+/* Luxury cursor click ripple */
+@keyframes cursorRipple {
+  0% {
+    transform: translate(-50%, -50%) scale(0.4);
+    opacity: 0.85;
+  }
+  100% {
+    transform: translate(-50%, -50%) scale(2.6);
+    opacity: 0;
+  }
+}
+
+.cursor-ripple {
+  animation: cursorRipple 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
 /* Accessibility: honor reduced motion */
 @media (prefers-reduced-motion: reduce) {
   .ken-burns,
@@ -421,12 +604,33 @@
   .animate-float-in-up,
   .animate-float-in-down,
   .animate-cta-glow,
+  .text-gold-foil,
+  .light-beam,
+  .light-beam-1,
+  .light-beam-2,
+  .marquee-track,
+  .cursor-ripple,
   [data-story-node].is-lit .story-node-halo {
     animation: none !important;
   }
 
-  .spotlight-card::before {
+  .text-gold-foil {
+    background-image: none;
+    -webkit-text-fill-color: currentColor;
+  }
+
+  .spotlight-card::before,
+  .tilt-card::after,
+  .luxury-border-glow::after {
     display: none !important;
+    animation: none !important;
+  }
+
+  .tilt-card,
+  .editorial-swiper .swiper-slide {
+    transform: none !important;
+    opacity: 1 !important;
+    transition: none !important;
   }
 
   .digit-flip-enter-active,

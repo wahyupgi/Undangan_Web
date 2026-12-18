@@ -9,7 +9,8 @@
     <!-- Public Wedding Invitation Only -->
     <template v-else>
       <FilmGrainOverlay />
-      <AmbientPetals v-if="isOpened" />
+      <LuxuryCursor />
+      <AmbientPetals />
 
       <OpeningCover
         :visible="!isOpened"
@@ -28,6 +29,7 @@
 
       <main :aria-hidden="!isOpened">
         <HeroSection :opened="isOpened" />
+        <EditorialMarquee />
         <QuoteSection />
         <CoupleSection />
         <CountdownSection />
@@ -57,7 +59,9 @@ import { useWeddingConfig } from '@/composables/useWeddingConfig'
 
 import ToastNotification from '@/components/ui/ToastNotification.vue'
 import FilmGrainOverlay from '@/components/ambient/FilmGrainOverlay.vue'
+import LuxuryCursor from '@/components/ambient/LuxuryCursor.vue'
 import AmbientPetals from '@/components/ambient/AmbientPetals.vue'
+import EditorialMarquee from '@/components/ui/EditorialMarquee.vue'
 import MusicController from '@/components/layout/MusicController.vue'
 import FloatingNav from '@/components/layout/FloatingNav.vue'
 import ScrollProgressBar from '@/components/layout/ScrollProgressBar.vue'

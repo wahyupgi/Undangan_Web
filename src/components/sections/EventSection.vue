@@ -32,8 +32,9 @@
             v-for="ev in weddingConfig.events"
             :key="ev.id"
             data-arch-card
-            class="arch-frame spotlight-card flex flex-col justify-between border border-champagne/35 bg-cream/55 px-7 pb-9 pt-14 text-center shadow-editorial transition-transform duration-500 hover:-translate-y-1.5"
-            @mousemove="onSpotlightMove"
+            class="arch-frame spotlight-card tilt-card flex flex-col justify-between border border-champagne/35 bg-cream/55 px-7 pb-9 pt-14 text-center shadow-editorial"
+            @mousemove="onCardMove"
+            @mouseleave="onTiltLeave"
           >
             <div>
               <span
@@ -100,6 +101,7 @@ import { weddingConfig } from '@/config/wedding'
 import { createGsapContext } from '@/animations/gsapSetup'
 import { animateArchReveal } from '@/animations/choreographies'
 import { useSpotlight } from '@/composables/useSpotlight'
+import { useTilt3D } from '@/composables/useTilt3D'
 import SectionHeading from '@/components/ui/SectionHeading.vue'
 import AnimatedButton from '@/components/ui/AnimatedButton.vue'
 
@@ -108,6 +110,12 @@ const cardsContainerEl = ref(null)
 const sidebarCardEl = ref(null)
 let ctx = null
 const { onSpotlightMove } = useSpotlight()
+const { onTiltMove, onTiltLeave } = useTilt3D({ maxTilt: 5, scale: 1.012 })
+
+const onCardMove = (e) => {
+  onSpotlightMove(e)
+  onTiltMove(e)
+}
 
 onMounted(() => {
   ctx = createGsapContext(rootEl, () => {

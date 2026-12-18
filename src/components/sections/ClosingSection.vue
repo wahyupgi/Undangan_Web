@@ -45,7 +45,7 @@
 
       <div data-closing-line class="mx-auto my-8 h-px w-36 gold-hairline" />
 
-      <p data-closing-reveal class="font-script text-5xl text-champagne-light sm:text-6xl">
+      <p data-closing-reveal class="text-gold-foil font-script text-5xl sm:text-6xl">
         {{ weddingConfig.couple.displayTitle }}
       </p>
 

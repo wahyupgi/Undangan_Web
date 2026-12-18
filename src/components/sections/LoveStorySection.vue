@@ -25,6 +25,13 @@
           />
         </svg>
 
+        <!-- Luminous Golden Traveler Orb synced to SVG line progress -->
+        <span
+          data-story-orb
+          aria-hidden="true"
+          class="pointer-events-none absolute left-4 top-0 z-10 h-3 w-3 -translate-x-1/2 -translate-y-1/2 rounded-full bg-champagne-light opacity-0 shadow-[0_0_16px_rgba(201,168,106,0.95)] md:left-1/2"
+        />
+
         <div class="space-y-16 sm:space-y-24">
           <article
             v-for="(item, idx) in weddingConfig.loveStory"

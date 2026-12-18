@@ -1,4 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
+import { mount } from '@vue/test-utils'
 
 vi.hoisted(() => {
   if (typeof window !== 'undefined' && typeof window.matchMedia !== 'function') {
@@ -14,6 +15,9 @@ vi.hoisted(() => {
 })
 
 import { PetalsEngine } from '@/animations/petalsEngine'
+import { useTilt3D } from '@/composables/useTilt3D'
+import EditorialMarquee from '@/components/ui/EditorialMarquee.vue'
+import FloatingNav from '@/components/layout/FloatingNav.vue'
 import {
   animateCoverOpen,
   animateCoverEntrance,
@@ -86,5 +90,35 @@ describe('Animation system & reduced-motion guards', () => {
     expect(engine.burstParticles.length).toBe(0)
 
     vi.unstubAllGlobals()
+  })
+
+  it('useTilt3D respects reduced-motion and applies/resets 3D transform cleanly when motion is allowed', () => {
+    const { onTiltMove, onTiltLeave } = useTilt3D({ maxTilt: 8, scale: 1.02 })
+    const el = document.createElement('div')
+    el.getBoundingClientRect = () => ({ left: 0, top: 0, width: 200, height: 100 })
+
+    // Reduced motion active in beforeEach: should skip setting transform
+    onTiltMove({ currentTarget: el, clientX: 150, clientY: 25, pointerType: 'mouse' })
+    expect(el.style.transform).toBe('')
+
+    // Motion allowed: should set 3D perspective transform and reset on leave
+    window.matchMedia = () => ({ matches: false })
+    onTiltMove({ currentTarget: el, clientX: 150, clientY: 25, pointerType: 'mouse' })
+    expect(el.style.transform).toContain('perspective(1000px)')
+    expect(el.style.getPropertyValue('--glare-o')).toBe('1')
+
+    onTiltLeave({ currentTarget: el })
+    expect(el.style.transform).toContain('rotateX(0deg)')
+    expect(el.style.getPropertyValue('--glare-o')).toBe('0')
+  })
+
+  it('EditorialMarquee and FloatingNav mount cleanly without errors', () => {
+    const marquee = mount(EditorialMarquee)
+    expect(marquee.text()).toContain('Two Souls, One Timeless Promise')
+
+    const nav = mount(FloatingNav)
+    expect(nav.find('nav').exists()).toBe(true)
+    expect(nav.text()).toContain('Home')
+    expect(nav.text()).toContain('RSVP')
   })
 })

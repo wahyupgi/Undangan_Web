@@ -25,9 +25,10 @@
             <article
               v-for="(acc, idx) in weddingConfig.gifts.accounts"
               :key="acc.id"
-              class="spotlight-card animate-luxury-enter relative overflow-hidden rounded-3xl border border-champagne/40 bg-ivory p-6 shadow-editorial transition-transform duration-300 hover:-translate-y-1"
+              class="spotlight-card tilt-card luxury-border-glow animate-luxury-enter relative overflow-hidden rounded-3xl border border-champagne/40 bg-gradient-to-br from-ivory via-cream/65 to-ivory p-6 shadow-editorial"
               :style="{ animationDelay: `${idx * 90}ms` }"
-              @mousemove="onSpotlightMove"
+              @mousemove="onCardMove"
+              @mouseleave="onTiltLeave"
             >
               <div class="flex items-center justify-between">
                 <span class="text-[11px] font-semibold uppercase tracking-[0.22em] text-champagne-dark">
@@ -123,6 +124,7 @@ import { copyText } from '@/utils/clipboard'
 import { normalizeImageUrl } from '@/utils/media'
 import { useToast } from '@/composables/useToast'
 import { useSpotlight } from '@/composables/useSpotlight'
+import { useTilt3D } from '@/composables/useTilt3D'
 import { createGsapContext } from '@/animations/gsapSetup'
 import { animateCardReveal } from '@/animations/choreographies'
 import SectionHeading from '@/components/ui/SectionHeading.vue'
@@ -135,6 +137,12 @@ const copiedId = ref('')
 let ctx = null
 const { showToast } = useToast()
 const { onSpotlightMove } = useSpotlight()
+const { onTiltMove, onTiltLeave } = useTilt3D({ maxTilt: 7, scale: 1.015 })
+
+const onCardMove = (e) => {
+  onSpotlightMove(e)
+  onTiltMove(e)
+}
 
 onMounted(() => {
   ctx = createGsapContext(rootEl, () => {
