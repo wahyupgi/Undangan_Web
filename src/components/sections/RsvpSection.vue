@@ -1,5 +1,5 @@
 <template>
-  <section id="rsvp" class="relative bg-cream/60 py-24 sm:py-32">
+  <section id="rsvp" ref="rootEl" class="relative bg-cream/60 py-24 sm:py-32">
     <div class="mx-auto max-w-3xl px-6 sm:px-10">
       <SectionHeading
         eyebrow="Confirmation of Attendance"
@@ -7,7 +7,11 @@
         subtitle="Mohon kesediaan Anda untuk mengonfirmasi kehadiran agar kami dapat mempersiapkan penyambutan terbaik."
       />
 
-      <div class="mt-12 rounded-3xl border border-champagne/35 bg-ivory p-6 shadow-editorial sm:p-10">
+      <div
+        ref="cardEl"
+        class="spotlight-card mt-12 rounded-3xl border border-champagne/35 bg-ivory p-6 shadow-editorial sm:p-10"
+        @mousemove="onSpotlightMove"
+      >
         <!-- Verified Guest Banner OR Manual Token Lookup -->
         <div
           v-if="isVerified"
@@ -73,12 +77,16 @@
         <!-- Locked State: Already Submitted (Max 1x per link) -->
         <div
           v-else-if="lockedRsvp"
-          class="rounded-2xl border border-champagne/40 bg-cream/55 p-6 text-center sm:p-8"
+          class="animate-luxury-enter rounded-2xl border border-champagne/40 bg-cream/55 p-6 text-center sm:p-8"
           data-testid="rsvp-locked-card"
         >
           <div
-            class="mx-auto flex h-12 w-12 items-center justify-center rounded-full border border-champagne/50 bg-ivory text-emerald-700"
+            class="relative mx-auto flex h-12 w-12 items-center justify-center rounded-full border border-champagne/50 bg-ivory text-emerald-700"
           >
+            <span
+              class="animate-ripple-ring pointer-events-none absolute inset-0 rounded-full border border-champagne/50"
+              aria-hidden="true"
+            />
             <CheckCircle2 class="h-6 w-6" />
           </div>
 
@@ -215,15 +223,22 @@
 </template>
 
 <script setup>
-import { ref, reactive, computed, watch, onMounted } from 'vue'
+import { ref, reactive, computed, watch, onMounted, onUnmounted } from 'vue'
 import { BadgeCheck, Check, X, Send, CheckCircle2 } from 'lucide-vue-next'
 import { weddingConfig } from '@/config/wedding'
 import { weddingApi, isApiConfigured } from '@/services/api'
 import { buildInviteLinkSlug, validateRsvpPayload } from '@/utils/sanitize'
 import { useGuestContext } from '@/composables/useGuestContext'
 import { useToast } from '@/composables/useToast'
+import { useSpotlight } from '@/composables/useSpotlight'
+import { createGsapContext } from '@/animations/gsapSetup'
+import { animateCardReveal } from '@/animations/choreographies'
 import SectionHeading from '@/components/ui/SectionHeading.vue'
 import AnimatedButton from '@/components/ui/AnimatedButton.vue'
+
+const rootEl = ref(null)
+const cardEl = ref(null)
+let ctx = null
 
 const {
   displayName,
@@ -240,6 +255,7 @@ const {
 } = useGuestContext()
 
 const { showToast } = useToast()
+const { onSpotlightMove } = useSpotlight()
 
 const requireToken = computed(() => weddingConfig.features.requireTokenForRsvp)
 const showTokenLookup = computed(() => requireToken.value && !isVerified.value)
@@ -312,6 +328,12 @@ watch(
 )
 
 onMounted(async () => {
+  ctx = createGsapContext(rootEl, () => {
+    if (cardEl.value) {
+      animateCardReveal([cardEl.value], rootEl.value)
+    }
+  })
+
   if (!token.value && rawToParam.value && !lockedRsvp.value && isApiConfigured()) {
     isCheckingExisting.value = true
     const res = await weddingApi.checkRSVP(rawToParam.value)
@@ -321,6 +343,10 @@ onMounted(async () => {
       persistStoredRsvp(res.data.rsvp)
     }
   }
+})
+
+onUnmounted(() => {
+  ctx?.revert()
 })
 
 const setStatus = (status) => {
@@ -382,6 +408,9 @@ const handleSubmit = async () => {
     persistStoredRsvp(saved)
     if (isVerified.value) {
       setExistingRsvp(saved)
+    }
+    if (typeof window !== 'undefined') {
+      window.dispatchEvent(new CustomEvent('wedding:celebrate'))
     }
     showToast('RSVP berhasil disimpan.', 'success')
   } else if (res.code === 'ALREADY_SUBMITTED') {

@@ -130,10 +130,312 @@
   );
 }
 
+/* Aurora ambient golden glow */
+@keyframes auroraDrift {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+    opacity: 0.45;
+  }
+  50% {
+    transform: translate3d(3%, -4%, 0) scale(1.12);
+    opacity: 0.72;
+  }
+}
+
+.aurora-orb {
+  pointer-events: none;
+  filter: blur(60px);
+  animation: auroraDrift 18s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+/* Orbital monogram rings */
+@keyframes orbitSlow {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes orbitReverse {
+  from {
+    transform: rotate(360deg);
+  }
+  to {
+    transform: rotate(0deg);
+  }
+}
+
+.animate-orbit-slow {
+  animation: orbitSlow 26s linear infinite;
+  will-change: transform;
+}
+
+.animate-orbit-reverse {
+  animation: orbitReverse 18s linear infinite;
+  will-change: transform;
+}
+
+/* Concentric golden ripple rings */
+@keyframes goldenRipple {
+  0% {
+    transform: scale(0.92);
+    opacity: 0.7;
+  }
+  100% {
+    transform: scale(1.65);
+    opacity: 0;
+  }
+}
+
+.animate-ripple-ring {
+  animation: goldenRipple 2.4s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+.animate-ripple-ring-delay {
+  animation: goldenRipple 2.4s cubic-bezier(0.22, 1, 0.36, 1) 1.2s infinite;
+}
+
+/* Active timeline node halo */
+[data-story-node].is-lit .story-node-halo {
+  animation: goldenRipple 2.2s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+/* Gentle levitation */
+@keyframes floatGentle {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, -6px, 0);
+  }
+}
+
+.animate-float-gentle {
+  animation: floatGentle 4.5s ease-in-out infinite;
+  will-change: transform;
+}
+
+/* Organic music equalizer bars */
+@keyframes eqWave {
+  0%,
+  100% {
+    transform: scaleY(0.32);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+}
+
+.eq-bar {
+  transform-origin: bottom;
+}
+
+.eq-bar-1 {
+  animation: eqWave 0.78s ease-in-out infinite;
+}
+
+.eq-bar-2 {
+  animation: eqWave 0.62s ease-in-out 0.18s infinite;
+}
+
+.eq-bar-3 {
+  animation: eqWave 0.86s ease-in-out 0.34s infinite;
+}
+
+/* Luxury element entrance */
+@keyframes luxuryEnter {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 18px, 0) scale(0.97);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+.animate-luxury-enter {
+  animation: luxuryEnter 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Floating UI bar entrances */
+@keyframes floatInUp {
+  0% {
+    opacity: 0;
+    transform: translate3d(-50%, 22px, 0) scale(0.96);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(-50%, 0, 0) scale(1);
+  }
+}
+
+@keyframes floatInDown {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, -18px, 0) scale(0.95);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+.animate-float-in-up {
+  animation: floatInUp 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-float-in-down {
+  animation: floatInDown 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Soft breathing golden CTA aura */
+@keyframes buttonPulseGlow {
+  0%,
+  100% {
+    box-shadow: 0 0 26px rgba(201, 168, 106, 0.28);
+  }
+  50% {
+    box-shadow: 0 0 46px rgba(226, 204, 160, 0.55);
+  }
+}
+
+.animate-cta-glow {
+  animation: buttonPulseGlow 2.8s ease-in-out infinite;
+}
+
+/* Interactive radial champagne spotlight */
+.spotlight-card {
+  position: relative;
+}
+
+.spotlight-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(
+    320px circle at var(--spot-x, 50%) var(--spot-y, 50%),
+    rgba(201, 168, 106, 0.16),
+    transparent 65%
+  );
+  transition: opacity 0.35s ease;
+  z-index: 1;
+}
+
+.spotlight-card:hover::before {
+  opacity: 1;
+}
+
+/* Diagonal champagne light sweep on image reveals */
+.curtain-sheen {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    110deg,
+    transparent 25%,
+    rgba(226, 204, 160, 0.42) 50%,
+    transparent 75%
+  );
+  opacity: 0;
+  z-index: 2;
+}
+
+/* Vue Transitions: Countdown Digit Flip */
+.digit-flip-enter-active,
+.digit-flip-leave-active {
+  transition:
+    transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.24s ease;
+}
+
+.digit-flip-enter-from {
+  opacity: 0;
+  transform: translate3d(0, 12px, 0) scale(0.92);
+}
+
+.digit-flip-leave-to {
+  opacity: 0;
+  transform: translate3d(0, -12px, 0) scale(0.92);
+}
+
+/* Vue Transitions: Wishes Wall */
+.wish-card-enter-active,
+.wish-card-leave-active,
+.wish-card-move {
+  transition:
+    transform 0.5s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.45s ease;
+}
+
+.wish-card-enter-from {
+  opacity: 0;
+  transform: translate3d(0, 18px, 0) scale(0.97);
+}
+
+.wish-card-leave-to {
+  opacity: 0;
+  transform: translate3d(0, -12px, 0) scale(0.97);
+}
+
+/* Vue Transitions: Lightbox Photo Crossfade */
+.lightbox-photo-enter-active,
+.lightbox-photo-leave-active {
+  transition:
+    transform 0.38s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.32s ease;
+}
+
+.lightbox-photo-enter-from {
+  opacity: 0;
+  transform: scale(0.95);
+}
+
+.lightbox-photo-leave-to {
+  opacity: 0;
+  transform: scale(1.03);
+}
+
 /* Accessibility: honor reduced motion */
 @media (prefers-reduced-motion: reduce) {
   .ken-burns,
-  .animate-disc-spin {
+  .animate-disc-spin,
+  .aurora-orb,
+  .animate-orbit-slow,
+  .animate-orbit-reverse,
+  .animate-ripple-ring,
+  .animate-ripple-ring-delay,
+  .animate-float-gentle,
+  .eq-bar-1,
+  .eq-bar-2,
+  .eq-bar-3,
+  .animate-luxury-enter,
+  .animate-float-in-up,
+  .animate-float-in-down,
+  .animate-cta-glow,
+  [data-story-node].is-lit .story-node-halo {
     animation: none !important;
+  }
+
+  .spotlight-card::before {
+    display: none !important;
+  }
+
+  .digit-flip-enter-active,
+  .digit-flip-leave-active,
+  .wish-card-enter-active,
+  .wish-card-leave-active,
+  .wish-card-move,
+  .lightbox-photo-enter-active,
+  .lightbox-photo-leave-active {
+    transition: none !important;
   }
 }

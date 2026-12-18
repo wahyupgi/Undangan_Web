@@ -21,6 +21,7 @@
       />
 
       <template v-if="isOpened">
+        <ScrollProgressBar />
         <MusicController />
         <FloatingNav />
       </template>
@@ -59,6 +60,7 @@ import FilmGrainOverlay from '@/components/ambient/FilmGrainOverlay.vue'
 import AmbientPetals from '@/components/ambient/AmbientPetals.vue'
 import MusicController from '@/components/layout/MusicController.vue'
 import FloatingNav from '@/components/layout/FloatingNav.vue'
+import ScrollProgressBar from '@/components/layout/ScrollProgressBar.vue'
 
 import OpeningCover from '@/components/sections/OpeningCover.vue'
 import HeroSection from '@/components/sections/HeroSection.vue'
@@ -80,6 +82,7 @@ const isAdminRoute = ref(
   typeof window !== 'undefined' && window.location.hash.toLowerCase() === '#admin'
 )
 const isOpened = ref(false)
+let refreshTimerId = null
 
 const { prefersReducedMotion } = useReducedMotion()
 const { initLenis, lockScroll, unlockScroll, destroyLenis } = useLenis()
@@ -95,6 +98,13 @@ const handleInvitationOpened = async () => {
 
   await nextTick()
   ScrollTrigger.refresh()
+
+  if (typeof window !== 'undefined') {
+    window.dispatchEvent(new CustomEvent('wedding:celebrate'))
+    refreshTimerId = window.setTimeout(() => {
+      ScrollTrigger.refresh()
+    }, 350)
+  }
 
   if (isApiConfigured()) {
     weddingApi.recordVisit({
@@ -138,6 +148,10 @@ onMounted(() => {
 })
 
 onUnmounted(() => {
+  if (refreshTimerId) {
+    window.clearTimeout(refreshTimerId)
+    refreshTimerId = null
+  }
   window.removeEventListener('hashchange', syncAdminHash)
   window.removeEventListener('resize', handleResize)
   destroyLenis()

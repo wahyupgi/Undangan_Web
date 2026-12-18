@@ -1,5 +1,5 @@
 <template>
-  <section id="wishes" class="relative bg-ivory py-24 sm:py-32">
+  <section id="wishes" ref="rootEl" class="relative bg-ivory py-24 sm:py-32">
     <div class="mx-auto max-w-5xl px-6 sm:px-10">
       <SectionHeading
         eyebrow="Prayers &amp; Blessings"
@@ -9,7 +9,7 @@
 
       <div class="mt-14 grid gap-10 lg:grid-cols-12">
         <!-- Wish Form -->
-        <div class="lg:col-span-5">
+        <div data-wish-reveal class="lg:col-span-5">
           <form
             class="rounded-3xl border border-champagne/35 bg-cream/60 p-6 shadow-editorial sm:p-8"
             novalidate
@@ -75,7 +75,7 @@
         </div>
 
         <!-- Wishes Wall -->
-        <div class="lg:col-span-7">
+        <div data-wish-reveal class="lg:col-span-7">
           <div class="mb-4 flex items-center justify-between">
             <p class="text-xs uppercase tracking-[0.24em] text-champagne-dark">
               {{ isPreviewMode ? 'Contoh Ucapan (Mode Pratinjau)' : `Ucapan Terpublikasi (${wishes.length})` }}
@@ -106,7 +106,12 @@
             </p>
           </div>
 
-          <div v-else class="max-h-[520px] space-y-4 overflow-y-auto pr-1">
+          <TransitionGroup
+            v-else
+            name="wish-card"
+            tag="div"
+            class="max-h-[520px] space-y-4 overflow-y-auto pr-1"
+          >
             <article
               v-for="wish in wishes"
               :key="wish.wish_id"
@@ -134,7 +139,7 @@
                 {{ wish.message }}
               </p>
             </article>
-          </div>
+          </TransitionGroup>
         </div>
       </div>
     </div>
@@ -142,7 +147,7 @@
 </template>
 
 <script setup>
-import { ref, reactive, watch, onMounted } from 'vue'
+import { ref, reactive, watch, onMounted, onUnmounted } from 'vue'
 import { MessageSquareHeart, RefreshCw, Quote } from 'lucide-vue-next'
 import { weddingConfig } from '@/config/wedding'
 import { weddingApi, isApiConfigured } from '@/services/api'
@@ -150,8 +155,13 @@ import { validateWishPayload } from '@/utils/sanitize'
 import { formatRelativeJakartaTime } from '@/utils/formatters'
 import { useGuestContext } from '@/composables/useGuestContext'
 import { useToast } from '@/composables/useToast'
+import { createGsapContext } from '@/animations/gsapSetup'
+import { animateCardReveal } from '@/animations/choreographies'
 import SectionHeading from '@/components/ui/SectionHeading.vue'
 import AnimatedButton from '@/components/ui/AnimatedButton.vue'
+
+const rootEl = ref(null)
+let ctx = null
 
 const { verifiedGuest, rawToParam, token } = useGuestContext()
 const { showToast } = useToast()
@@ -239,6 +249,9 @@ const handleSubmit = async () => {
       created_at: new Date().toISOString()
     })
     form.message = ''
+    if (typeof window !== 'undefined') {
+      window.dispatchEvent(new CustomEvent('wedding:celebrate'))
+    }
     successNotice.value = 'Ucapan ditambahkan dalam mode pratinjau lokal (Apps Script belum dikonfigurasi).'
     return
   }
@@ -257,6 +270,9 @@ const handleSubmit = async () => {
         'Terima kasih! Ucapan Anda telah tersimpan dan akan tampil setelah disetujui oleh mempelai.'
     }
     form.message = ''
+    if (typeof window !== 'undefined') {
+      window.dispatchEvent(new CustomEvent('wedding:celebrate'))
+    }
     showToast('Ucapan berhasil dikirim.', 'success')
   } else {
     errors.value = [res.error || 'Gagal mengirim ucapan.']
@@ -264,5 +280,15 @@ const handleSubmit = async () => {
   }
 }
 
-onMounted(fetchWishes)
+onMounted(() => {
+  ctx = createGsapContext(rootEl, () => {
+    const revealEls = rootEl.value?.querySelectorAll('[data-wish-reveal]')
+    animateCardReveal(revealEls, rootEl.value)
+  })
+  fetchWishes()
+})
+
+onUnmounted(() => {
+  ctx?.revert()
+})
 </script>

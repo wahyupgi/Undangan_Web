@@ -40,9 +40,25 @@
       <div class="absolute inset-0 bg-gradient-to-l from-brown-charcoal/80 via-brown-charcoal/45 to-brown-charcoal/70" />
     </div>
 
-    <!-- Ambient Radial Vignette -->
+    <!-- Ambient Radial Vignette & Aurora Glow -->
     <div
       class="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(201,168,106,0.14)_0%,rgba(28,21,16,0.75)_72%)]"
+    />
+    <div
+      class="aurora-orb absolute left-1/2 top-1/3 h-80 w-80 -translate-x-1/2 rounded-full bg-champagne/15"
+      aria-hidden="true"
+    />
+
+    <!-- Illuminating Center Curtain Seam & Golden Bloom Flash -->
+    <div
+      ref="seamEl"
+      class="pointer-events-none absolute inset-y-0 left-1/2 z-10 w-[2px] -translate-x-1/2 bg-gradient-to-b from-transparent via-champagne-light to-transparent opacity-0 shadow-[0_0_24px_rgba(226,204,160,0.9)]"
+      aria-hidden="true"
+    />
+    <div
+      ref="flashEl"
+      class="pointer-events-none absolute left-1/2 top-1/2 z-10 h-72 w-72 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(circle,rgba(226,204,160,0.55)_0%,transparent_70%)] opacity-0"
+      aria-hidden="true"
     />
 
     <!-- Editorial Cover Content -->
@@ -54,22 +70,32 @@
         <MonogramCrest size="lg" />
       </div>
 
-      <p class="text-[11px] font-medium uppercase tracking-[0.34em] text-champagne-light">
+      <p
+        data-cover-typo
+        class="text-[11px] font-medium uppercase tracking-[0.34em] text-champagne-light"
+      >
         The Wedding Invitation
       </p>
 
-      <h1 class="mt-4 font-serif text-5xl font-normal tracking-tight text-ivory sm:text-7xl">
+      <h1
+        data-cover-typo
+        class="mt-4 font-serif text-5xl font-normal tracking-tight text-ivory sm:text-7xl"
+      >
         {{ weddingConfig.couple.displayTitle }}
       </h1>
 
-      <p class="mt-3 text-xs uppercase tracking-[0.3em] text-cream/80 sm:text-sm">
+      <p
+        data-cover-typo
+        class="mt-3 text-xs uppercase tracking-[0.3em] text-cream/80 sm:text-sm"
+      >
         {{ weddingConfig.wedding.displayDate }}
       </p>
 
-      <div class="my-7 h-px w-40 gold-hairline" />
+      <div ref="hairlineEl" class="my-7 h-px w-40 gold-hairline" />
 
       <!-- Dynamic Guest Greeting -->
       <div
+        ref="cardEl"
         class="w-full max-w-sm rounded-2xl border border-champagne/30 bg-brown-charcoal/55 px-6 py-5 backdrop-blur-md"
       >
         <p class="text-[10px] uppercase tracking-[0.28em] text-champagne-light">
@@ -90,9 +116,10 @@
         </p>
       </div>
 
-      <div class="mt-8">
+      <div ref="buttonEl" class="mt-8">
         <AnimatedButton
           variant="primary"
+          :pulse="true"
           class="px-9 py-4 shadow-glow"
           data-testid="open-invitation-btn"
           @click="handleOpen"
@@ -102,7 +129,7 @@
         </AnimatedButton>
       </div>
 
-      <p class="mt-5 text-[11px] tracking-wide text-cream/60">
+      <p data-cover-typo class="mt-5 text-[11px] tracking-wide text-cream/60">
         Mohon maaf apabila terdapat kesalahan penulisan nama &amp; gelar
       </p>
     </div>
@@ -110,15 +137,16 @@
 </template>
 
 <script setup>
-import { ref } from 'vue'
+import { ref, onMounted, onUnmounted } from 'vue'
 import { MailOpen, BadgeCheck } from 'lucide-vue-next'
 import { weddingConfig } from '@/config/wedding'
-import { animateCoverOpen } from '@/animations/choreographies'
+import { createGsapContext } from '@/animations/gsapSetup'
+import { animateCoverEntrance, animateCoverOpen } from '@/animations/choreographies'
 import ResponsivePicture from '@/components/ui/ResponsivePicture.vue'
 import MonogramCrest from '@/components/ui/MonogramCrest.vue'
 import AnimatedButton from '@/components/ui/AnimatedButton.vue'
 
-defineProps({
+const props = defineProps({
   visible: {
     type: Boolean,
     default: true
@@ -148,7 +176,31 @@ const leftCurtainEl = ref(null)
 const rightCurtainEl = ref(null)
 const contentEl = ref(null)
 const sealEl = ref(null)
+const hairlineEl = ref(null)
+const cardEl = ref(null)
+const buttonEl = ref(null)
+const seamEl = ref(null)
+const flashEl = ref(null)
 const isOpening = ref(false)
+let ctx = null
+
+onMounted(() => {
+  if (!props.visible) return
+  ctx = createGsapContext(rootEl, () => {
+    animateCoverEntrance({
+      rootEl: rootEl.value,
+      sealEl: sealEl.value,
+      contentEl: contentEl.value,
+      hairlineEl: hairlineEl.value,
+      cardEl: cardEl.value,
+      buttonEl: buttonEl.value
+    })
+  })
+})
+
+onUnmounted(() => {
+  ctx?.revert()
+})
 
 const handleOpen = () => {
   if (isOpening.value) return
@@ -160,7 +212,9 @@ const handleOpen = () => {
       leftCurtainEl: leftCurtainEl.value,
       rightCurtainEl: rightCurtainEl.value,
       contentEl: contentEl.value,
-      sealEl: sealEl.value
+      sealEl: sealEl.value,
+      seamEl: seamEl.value,
+      flashEl: flashEl.value
     },
     () => {
       emit('opened')

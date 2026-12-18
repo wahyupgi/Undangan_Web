@@ -4,7 +4,7 @@
     class="fixed bottom-4 left-1/2 z-40 -translate-x-1/2 transition-all duration-500 sm:bottom-6"
   >
     <ul
-      class="flex items-center gap-1 rounded-full border border-champagne/35 bg-brown-charcoal/85 px-2 py-1.5 text-ivory shadow-editorial backdrop-blur-xl sm:gap-1.5 sm:px-3"
+      class="animate-luxury-enter flex items-center gap-1 rounded-full border border-champagne/35 bg-brown-charcoal/85 px-2 py-1.5 text-ivory shadow-editorial backdrop-blur-xl sm:gap-1.5 sm:px-3"
     >
       <li v-for="item in navItems" :key="item.id">
         <a
@@ -12,7 +12,7 @@
           class="relative flex items-center gap-1.5 rounded-full px-3 py-2 text-[11px] font-medium tracking-wide transition-all duration-300 sm:px-4"
           :class="
             activeSection === item.id
-              ? 'bg-champagne text-brown-charcoal shadow-sm'
+              ? 'bg-champagne text-brown-charcoal shadow-glow'
               : 'text-ivory/80 hover:text-ivory'
           "
           :aria-current="activeSection === item.id ? 'page' : undefined"

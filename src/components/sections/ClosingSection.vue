@@ -14,6 +14,10 @@
       <div
         class="absolute inset-0 bg-gradient-to-t from-brown-charcoal via-brown-charcoal/55 to-brown-charcoal/75"
       />
+      <div
+        class="aurora-orb absolute left-1/2 top-1/3 h-80 w-80 -translate-x-1/2 rounded-full bg-champagne/15"
+        aria-hidden="true"
+      />
     </div>
 
     <div class="relative z-10 mx-auto max-w-3xl px-6 sm:px-10">
@@ -39,7 +43,7 @@
         {{ weddingConfig.wedding.closingMessage }}
       </p>
 
-      <div data-closing-reveal class="mx-auto my-8 h-px w-36 gold-hairline" />
+      <div data-closing-line class="mx-auto my-8 h-px w-36 gold-hairline" />
 
       <p data-closing-reveal class="font-script text-5xl text-champagne-light sm:text-6xl">
         {{ weddingConfig.couple.displayTitle }}
@@ -62,7 +66,7 @@
           class="inline-flex items-center gap-2 text-xs uppercase tracking-[0.26em] text-cream/75 transition-colors hover:text-champagne-light"
           @click="scrollTo('#hero')"
         >
-          <ArrowUp class="h-4 w-4" />
+          <ArrowUp class="animate-float-gentle h-4 w-4" />
           <span>Kembali ke Atas</span>
         </button>
       </div>

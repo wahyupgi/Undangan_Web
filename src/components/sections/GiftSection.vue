@@ -1,5 +1,5 @@
 <template>
-  <section id="gift" class="relative bg-cream/65 py-24 sm:py-28">
+  <section id="gift" ref="rootEl" class="relative bg-cream/65 py-24 sm:py-28">
     <div class="mx-auto max-w-4xl px-6 text-center sm:px-10">
       <SectionHeading
         eyebrow="Wedding Gift"
@@ -7,7 +7,7 @@
         :subtitle="weddingConfig.gifts.subtitle"
       />
 
-      <div class="mt-8">
+      <div ref="ctaEl" class="mt-8">
         <AnimatedButton
           variant="outline"
           :aria-expanded="isOpen"
@@ -23,9 +23,11 @@
         <div v-if="isOpen" class="mt-10 space-y-6 text-left">
           <div class="grid gap-6 sm:grid-cols-2">
             <article
-              v-for="acc in weddingConfig.gifts.accounts"
+              v-for="(acc, idx) in weddingConfig.gifts.accounts"
               :key="acc.id"
-              class="relative overflow-hidden rounded-3xl border border-champagne/40 bg-ivory p-6 shadow-editorial"
+              class="spotlight-card animate-luxury-enter relative overflow-hidden rounded-3xl border border-champagne/40 bg-ivory p-6 shadow-editorial transition-transform duration-300 hover:-translate-y-1"
+              :style="{ animationDelay: `${idx * 90}ms` }"
+              @mousemove="onSpotlightMove"
             >
               <div class="flex items-center justify-between">
                 <span class="text-[11px] font-semibold uppercase tracking-[0.22em] text-champagne-dark">
@@ -57,7 +59,9 @@
           <div class="grid gap-6 sm:grid-cols-2">
             <div
               v-if="weddingConfig.gifts.qrisImage"
-              class="flex flex-col items-center justify-center rounded-3xl border border-champagne/35 bg-ivory p-6 text-center shadow-editorial"
+              class="spotlight-card animate-luxury-enter flex flex-col items-center justify-center rounded-3xl border border-champagne/35 bg-ivory p-6 text-center shadow-editorial transition-transform duration-300 hover:-translate-y-1"
+              style="animation-delay: 180ms"
+              @mousemove="onSpotlightMove"
             >
               <img
                 :src="normalizeImageUrl(weddingConfig.gifts.qrisImage)"
@@ -72,7 +76,9 @@
 
             <div
               v-if="weddingConfig.gifts.shippingAddress"
-              class="flex flex-col justify-between rounded-3xl border border-champagne/35 bg-ivory p-6 shadow-editorial"
+              class="spotlight-card animate-luxury-enter flex flex-col justify-between rounded-3xl border border-champagne/35 bg-ivory p-6 shadow-editorial transition-transform duration-300 hover:-translate-y-1"
+              style="animation-delay: 240ms"
+              @mousemove="onSpotlightMove"
             >
               <div>
                 <div class="flex items-center gap-2 text-champagne-dark">
@@ -110,18 +116,37 @@
 </template>
 
 <script setup>
-import { ref } from 'vue'
+import { ref, onMounted, onUnmounted } from 'vue'
 import { Gift, CreditCard, Copy, Check, Package } from 'lucide-vue-next'
 import { weddingConfig } from '@/config/wedding'
 import { copyText } from '@/utils/clipboard'
 import { normalizeImageUrl } from '@/utils/media'
 import { useToast } from '@/composables/useToast'
+import { useSpotlight } from '@/composables/useSpotlight'
+import { createGsapContext } from '@/animations/gsapSetup'
+import { animateCardReveal } from '@/animations/choreographies'
 import SectionHeading from '@/components/ui/SectionHeading.vue'
 import AnimatedButton from '@/components/ui/AnimatedButton.vue'
 
+const rootEl = ref(null)
+const ctaEl = ref(null)
 const isOpen = ref(false)
 const copiedId = ref('')
+let ctx = null
 const { showToast } = useToast()
+const { onSpotlightMove } = useSpotlight()
+
+onMounted(() => {
+  ctx = createGsapContext(rootEl, () => {
+    if (ctaEl.value) {
+      animateCardReveal([ctaEl.value], rootEl.value)
+    }
+  })
+})
+
+onUnmounted(() => {
+  ctx?.revert()
+})
 
 const handleCopy = async (id, value, label) => {
   const ok = await copyText(value)

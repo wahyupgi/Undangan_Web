@@ -9,6 +9,7 @@
       />
 
       <div
+        data-video-frame
         class="relative mt-12 overflow-hidden rounded-2xl border border-champagne/35 bg-black shadow-editorial"
       >
         <!-- Letterbox Top & Bottom Animated Bars -->
@@ -57,10 +58,20 @@
             aria-label="Putar film prewedding"
             @click="startPlayback"
           >
-            <span
-              class="flex h-20 w-20 items-center justify-center rounded-full border border-champagne bg-brown-charcoal/70 text-champagne-light shadow-glow transition-transform duration-300 group-hover:scale-110"
-            >
-              <Play class="ml-1 h-8 w-8 fill-current" />
+            <span class="relative flex h-20 w-20 items-center justify-center">
+              <span
+                class="animate-ripple-ring pointer-events-none absolute inset-0 rounded-full border border-champagne/55"
+                aria-hidden="true"
+              />
+              <span
+                class="animate-ripple-ring-delay pointer-events-none absolute inset-0 rounded-full border border-champagne/40"
+                aria-hidden="true"
+              />
+              <span
+                class="relative flex h-20 w-20 items-center justify-center rounded-full border border-champagne bg-brown-charcoal/70 text-champagne-light shadow-glow transition-transform duration-300 group-hover:scale-110"
+              >
+                <Play class="ml-1 h-8 w-8 fill-current" />
+              </span>
             </span>
             <span class="mt-4 text-xs uppercase tracking-[0.28em] text-ivory">
               Putar Film ({{ videoConfig.durationLabel }})

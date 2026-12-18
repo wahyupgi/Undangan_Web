@@ -1,11 +1,28 @@
 <template>
-  <div class="inline-flex flex-col items-center">
+  <div class="relative inline-flex flex-col items-center">
     <div
-      class="relative flex items-center justify-center rounded-full border border-champagne/45"
+      class="pointer-events-none absolute inset-0 rounded-full bg-champagne/15 blur-xl"
+      aria-hidden="true"
+    />
+    <div
+      class="relative flex items-center justify-center rounded-full border border-champagne/50 bg-brown-charcoal/25 backdrop-blur-sm"
       :class="sizeClasses"
     >
-      <div class="absolute inset-1.5 rounded-full border border-dashed border-champagne/35" />
-      <span class="font-serif tracking-wider" :class="textClasses">
+      <!-- Outer slow orbital dashed ring -->
+      <div
+        class="animate-orbit-slow pointer-events-none absolute inset-1.5 rounded-full border border-dashed border-champagne/40"
+        aria-hidden="true"
+      />
+      <!-- Inner counter-rotating orbital ring with cardinal dots -->
+      <div
+        class="animate-orbit-reverse pointer-events-none absolute inset-3 rounded-full border border-champagne/20"
+        aria-hidden="true"
+      >
+        <span class="absolute -top-0.5 left-1/2 h-1 w-1 -translate-x-1/2 rounded-full bg-champagne-light/85" />
+        <span class="absolute -bottom-0.5 left-1/2 h-1 w-1 -translate-x-1/2 rounded-full bg-champagne-light/85" />
+      </div>
+
+      <span class="relative z-10 font-serif tracking-wider" :class="textClasses">
         {{ resolvedMonogram }}
       </span>
     </div>

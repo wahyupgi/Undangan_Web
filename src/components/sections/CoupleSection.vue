@@ -12,14 +12,17 @@
         <article class="lg:col-span-5">
           <div
             ref="groomPhotoEl"
-            class="arch-frame relative aspect-[3/4] overflow-hidden border border-champagne/30 bg-sand shadow-editorial"
+            class="arch-frame group relative aspect-[3/4] overflow-hidden border border-champagne/30 bg-sand shadow-editorial"
           >
-            <ResponsivePicture
-              :base="groom.imageBase"
-              :alt="groom.fullName"
-              sizes="(max-width: 1024px) 100vw, 40vw"
-              img-class="h-full w-full object-cover object-top"
-            />
+            <div data-parallax-img class="h-full w-full">
+              <ResponsivePicture
+                :base="groom.imageBase"
+                :alt="groom.fullName"
+                sizes="(max-width: 1024px) 100vw, 40vw"
+                img-class="h-full w-full object-cover object-top transition-transform duration-700 group-hover:scale-105"
+              />
+            </div>
+            <div data-curtain-sheen class="curtain-sheen" aria-hidden="true" />
             <div
               class="pointer-events-none absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-brown-charcoal/55 to-transparent"
             />
@@ -30,7 +33,7 @@
             </span>
           </div>
 
-          <div class="mt-7 text-center lg:text-left">
+          <div data-couple-info class="mt-7 text-center lg:text-left">
             <h3 class="font-serif text-3xl font-medium text-brown-espresso sm:text-4xl">
               {{ groom.fullName }}
             </h3>
@@ -64,24 +67,32 @@
         </article>
 
         <!-- Ornamental Ampersand Centerpiece -->
-        <div class="flex flex-col items-center justify-center lg:col-span-1">
-          <div class="hidden h-24 w-px bg-champagne/40 lg:block" />
-          <span class="my-4 font-script text-7xl text-champagne sm:text-8xl">&amp;</span>
-          <div class="hidden h-24 w-px bg-champagne/40 lg:block" />
+        <div data-couple-amp class="flex flex-col items-center justify-center lg:col-span-1">
+          <div data-amp-line class="hidden h-24 w-px origin-bottom bg-champagne/40 lg:block" />
+          <span
+            data-amp-glyph
+            class="animate-float-gentle my-4 inline-block font-script text-7xl text-champagne sm:text-8xl"
+          >
+            &amp;
+          </span>
+          <div data-amp-line class="hidden h-24 w-px origin-top bg-champagne/40 lg:block" />
         </div>
 
         <!-- Bride Card -->
         <article class="lg:col-span-5">
           <div
             ref="bridePhotoEl"
-            class="arch-frame relative aspect-[3/4] overflow-hidden border border-champagne/30 bg-sand shadow-editorial"
+            class="arch-frame group relative aspect-[3/4] overflow-hidden border border-champagne/30 bg-sand shadow-editorial"
           >
-            <ResponsivePicture
-              :base="bride.imageBase"
-              :alt="bride.fullName"
-              sizes="(max-width: 1024px) 100vw, 40vw"
-              img-class="h-full w-full object-cover object-top"
-            />
+            <div data-parallax-img class="h-full w-full">
+              <ResponsivePicture
+                :base="bride.imageBase"
+                :alt="bride.fullName"
+                sizes="(max-width: 1024px) 100vw, 40vw"
+                img-class="h-full w-full object-cover object-top transition-transform duration-700 group-hover:scale-105"
+              />
+            </div>
+            <div data-curtain-sheen class="curtain-sheen" aria-hidden="true" />
             <div
               class="pointer-events-none absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-brown-charcoal/55 to-transparent"
             />
@@ -92,7 +103,7 @@
             </span>
           </div>
 
-          <div class="mt-7 text-center lg:text-left">
+          <div data-couple-info class="mt-7 text-center lg:text-left">
             <h3 class="font-serif text-3xl font-medium text-brown-espresso sm:text-4xl">
               {{ bride.fullName }}
             </h3>
@@ -134,7 +145,7 @@ import { ref, computed, onMounted, onUnmounted } from 'vue'
 import { Instagram, MapPin } from 'lucide-vue-next'
 import { weddingConfig } from '@/config/wedding'
 import { createGsapContext } from '@/animations/gsapSetup'
-import { animateCurtainImage } from '@/animations/choreographies'
+import { animateCurtainImage, animateCoupleDetails } from '@/animations/choreographies'
 import SectionHeading from '@/components/ui/SectionHeading.vue'
 import ResponsivePicture from '@/components/ui/ResponsivePicture.vue'
 
@@ -149,6 +160,7 @@ onMounted(() => {
   ctx = createGsapContext(rootEl, () => {
     animateCurtainImage(bridePhotoEl.value, 'left')
     animateCurtainImage(groomPhotoEl.value, 'right')
+    animateCoupleDetails(rootEl.value)
   })
 })
 

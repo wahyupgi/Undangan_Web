@@ -11,7 +11,10 @@
               title="Rangkaian Acara"
               subtitle="Dengan penuh kerendahan hati, kami mengundang Anda untuk menjadi saksi penyatuan janji suci kami."
             />
-            <div class="mt-8 hidden rounded-2xl border border-champagne/30 bg-cream/70 p-6 lg:block">
+            <div
+              ref="sidebarCardEl"
+              class="mt-8 hidden rounded-2xl border border-champagne/30 bg-cream/70 p-6 lg:block"
+            >
               <p class="text-[10px] font-medium uppercase tracking-[0.28em] text-champagne-dark">
                 Catatan Kehadiran
               </p>
@@ -29,10 +32,12 @@
             v-for="ev in weddingConfig.events"
             :key="ev.id"
             data-arch-card
-            class="arch-frame flex flex-col justify-between border border-champagne/35 bg-cream/55 px-7 pb-9 pt-14 text-center shadow-editorial transition-transform duration-500 hover:-translate-y-1.5"
+            class="arch-frame spotlight-card flex flex-col justify-between border border-champagne/35 bg-cream/55 px-7 pb-9 pt-14 text-center shadow-editorial transition-transform duration-500 hover:-translate-y-1.5"
+            @mousemove="onSpotlightMove"
           >
             <div>
               <span
+                data-arch-icon
                 class="inline-flex h-12 w-12 items-center justify-center rounded-full border border-champagne/50 bg-ivory text-champagne-dark"
               >
                 <Sparkles class="h-5 w-5" />
@@ -45,7 +50,7 @@
                 {{ ev.title }}
               </h3>
 
-              <div class="mx-auto my-6 h-px w-20 bg-champagne/50" />
+              <div data-arch-line class="mx-auto my-6 h-px w-20 bg-champagne/50" />
 
               <div class="space-y-3 text-sm text-brown-warm">
                 <p class="flex items-center justify-center gap-2 font-medium">
@@ -94,17 +99,20 @@ import { Calendar, Clock, MapPin, Sparkles } from 'lucide-vue-next'
 import { weddingConfig } from '@/config/wedding'
 import { createGsapContext } from '@/animations/gsapSetup'
 import { animateArchReveal } from '@/animations/choreographies'
+import { useSpotlight } from '@/composables/useSpotlight'
 import SectionHeading from '@/components/ui/SectionHeading.vue'
 import AnimatedButton from '@/components/ui/AnimatedButton.vue'
 
 const rootEl = ref(null)
 const cardsContainerEl = ref(null)
+const sidebarCardEl = ref(null)
 let ctx = null
+const { onSpotlightMove } = useSpotlight()
 
 onMounted(() => {
   ctx = createGsapContext(rootEl, () => {
     const cards = cardsContainerEl.value?.querySelectorAll('[data-arch-card]')
-    animateArchReveal(cards, cardsContainerEl.value)
+    animateArchReveal(cards, cardsContainerEl.value, sidebarCardEl.value)
   })
 })
 

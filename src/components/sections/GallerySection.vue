@@ -15,16 +15,19 @@
           v-for="(item, idx) in weddingConfig.gallery"
           :key="`h-${item.id}`"
           type="button"
+          data-h-card
           class="group relative h-[460px] shrink-0 overflow-hidden rounded-2xl border border-champagne/30 bg-sand text-left shadow-editorial focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-champagne"
           :class="item.aspect === 'wide' ? 'w-[620px]' : item.aspect === 'landscape' ? 'w-[500px]' : 'w-[340px]'"
           @click="openLightbox(idx)"
         >
-          <ResponsivePicture
-            :base="item.imageBase"
-            :alt="item.alt"
-            sizes="45vw"
-            img-class="h-full w-full object-cover object-[center_20%] transition-transform duration-700 group-hover:scale-105"
-          />
+          <div data-h-img class="h-full w-[112%] -ml-[6%]">
+            <ResponsivePicture
+              :base="item.imageBase"
+              :alt="item.alt"
+              sizes="45vw"
+              img-class="h-full w-full object-cover object-[center_20%] transition-transform duration-700 group-hover:scale-105"
+            />
+          </div>
           <div
             class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-brown-charcoal/85 via-brown-charcoal/25 to-transparent p-6 text-ivory opacity-90 transition-opacity group-hover:opacity-100"
           >
@@ -107,13 +110,14 @@
           class="group relative block w-full break-inside-avoid overflow-hidden rounded-2xl border border-champagne/30 bg-sand text-left shadow-editorial focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-champagne"
           @click="openLightbox(idx)"
         >
-          <div :class="item.aspect === 'portrait' ? 'aspect-[3/4]' : 'aspect-[4/3]'">
+          <div class="relative overflow-hidden" :class="item.aspect === 'portrait' ? 'aspect-[3/4]' : 'aspect-[4/3]'">
             <ResponsivePicture
               :base="item.imageBase"
               :alt="item.alt"
               sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
               img-class="h-full w-full object-cover object-[center_20%] transition-transform duration-700 group-hover:scale-105"
             />
+            <div data-curtain-sheen class="curtain-sheen" aria-hidden="true" />
           </div>
           <div
             class="flex items-center justify-between border-t border-champagne/20 bg-cream/80 px-4 py-3"

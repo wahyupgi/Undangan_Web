@@ -34,22 +34,31 @@
           >
             <!-- Timeline Node -->
             <span
+              data-story-node
               class="absolute left-2 top-6 flex h-5 w-5 items-center justify-center rounded-full border-2 border-champagne bg-ivory shadow-sm md:left-1/2 md:top-1/2 md:-translate-x-1/2 md:-translate-y-1/2"
             >
+              <span
+                class="story-node-halo pointer-events-none absolute inset-0 rounded-full border border-champagne/60"
+                aria-hidden="true"
+              />
               <span class="h-2 w-2 rounded-full bg-champagne" />
             </span>
 
             <!-- Story Photo -->
             <div :class="idx % 2 === 1 ? 'md:order-2 md:pl-10' : 'md:pr-10'">
               <div
+                data-story-photo
                 class="group relative mx-auto aspect-[3/4] max-w-md overflow-hidden rounded-2xl border border-champagne/30 bg-sand shadow-editorial"
               >
-                <ResponsivePicture
-                  :base="item.imageBase"
-                  :alt="item.alt"
-                  sizes="(max-width: 768px) 100vw, 40vw"
-                  img-class="h-full w-full object-cover object-[center_20%] transition-transform duration-700 group-hover:scale-105"
-                />
+                <div data-parallax-img class="h-full w-full">
+                  <ResponsivePicture
+                    :base="item.imageBase"
+                    :alt="item.alt"
+                    sizes="(max-width: 768px) 100vw, 40vw"
+                    img-class="h-full w-full object-cover object-[center_20%] transition-transform duration-700 group-hover:scale-105"
+                  />
+                </div>
+                <div data-curtain-sheen class="curtain-sheen" aria-hidden="true" />
                 <span
                   class="absolute left-4 top-4 rounded-full bg-brown-charcoal/75 px-3 py-1 text-[10px] font-medium uppercase tracking-[0.24em] text-champagne-light backdrop-blur-sm"
                 >
@@ -59,7 +68,10 @@
             </div>
 
             <!-- Story Text -->
-            <div :class="idx % 2 === 1 ? 'md:order-1 md:pr-10 md:text-right' : 'md:pl-10'">
+            <div
+              data-story-text
+              :class="idx % 2 === 1 ? 'md:order-1 md:pr-10 md:text-right' : 'md:pl-10'"
+            >
               <p class="text-[11px] font-medium uppercase tracking-[0.28em] text-champagne-dark">
                 {{ item.year }} · {{ item.location }}
               </p>

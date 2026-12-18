@@ -37,18 +37,21 @@
             <ChevronLeft class="h-5 w-5" />
           </button>
 
-          <div
-            v-if="currentItem"
-            class="max-h-[75vh] max-w-full overflow-hidden rounded-2xl border border-champagne/25 shadow-editorial"
-          >
-            <ResponsivePicture
-              :base="currentItem.imageBase"
-              :alt="currentItem.alt"
-              sizes="100vw"
-              :eager="true"
-              img-class="max-h-[75vh] w-auto object-contain"
-            />
-          </div>
+          <Transition name="lightbox-photo" mode="out-in">
+            <div
+              v-if="currentItem"
+              :key="currentItem.id"
+              class="max-h-[75vh] max-w-full overflow-hidden rounded-2xl border border-champagne/25 shadow-editorial"
+            >
+              <ResponsivePicture
+                :base="currentItem.imageBase"
+                :alt="currentItem.alt"
+                sizes="100vw"
+                :eager="true"
+                img-class="max-h-[75vh] w-auto object-contain"
+              />
+            </div>
+          </Transition>
 
           <button
             type="button"
@@ -138,10 +141,13 @@ onUnmounted(() => {
 <style scoped>
 .lightbox-enter-active,
 .lightbox-leave-active {
-  transition: opacity 0.3s ease;
+  transition:
+    opacity 0.35s ease,
+    transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
 }
 .lightbox-enter-from,
 .lightbox-leave-to {
   opacity: 0;
+  transform: scale(1.02);
 }
 </style>

@@ -19,7 +19,9 @@
         class="absolute inset-0 bg-gradient-to-t from-brown-charcoal via-brown-charcoal/35 to-brown-charcoal/55"
       />
       <div
-        class="absolute inset-0 bg-[radial-gradient(circle_at_70%_30%,rgba(201,168,106,0.22),transparent_60%)]"
+        data-hero-orb
+        class="aurora-orb absolute right-[12%] top-[18%] h-72 w-72 rounded-full bg-champagne/20"
+        aria-hidden="true"
       />
     </div>
 
@@ -33,7 +35,7 @@
           data-hero-reveal
           class="inline-flex items-center gap-3 text-[11px] font-medium uppercase tracking-[0.34em] text-champagne-light"
         >
-          <span class="h-px w-8 bg-champagne-light/70" />
+          <span data-hero-line class="h-px w-8 bg-champagne-light/70" />
           {{ weddingConfig.wedding.heroSubtitle }}
         </p>
 
@@ -42,7 +44,10 @@
           class="mt-5 font-serif text-6xl font-normal leading-[0.95] tracking-tight text-ivory sm:text-8xl lg:text-[7rem]"
         >
           {{ weddingConfig.couple.groom.shortName }}
-          <span class="font-script text-5xl text-champagne-light sm:text-7xl lg:text-8xl">
+          <span
+            data-hero-amp
+            class="inline-block font-script text-5xl text-champagne-light sm:text-7xl lg:text-8xl"
+          >
             &amp;
           </span>
           {{ weddingConfig.couple.bride.shortName }}
@@ -73,7 +78,7 @@
             <span
               class="flex h-10 w-10 items-center justify-center rounded-full border border-champagne/50 transition-transform duration-300 group-hover:translate-y-1"
             >
-              <ArrowDown class="h-4 w-4" />
+              <ArrowDown class="animate-float-gentle h-4 w-4" />
             </span>
             <span>Mulai Perjalanan</span>
           </a>
@@ -83,6 +88,7 @@
 
     <!-- Corner Botanical SVG Accent -->
     <img
+      data-hero-floral
       src="/images/decorations/floral-corner.svg"
       alt=""
       aria-hidden="true"

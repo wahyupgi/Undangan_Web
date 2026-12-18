@@ -1,9 +1,17 @@
 <template>
   <section id="quote" ref="rootEl" class="relative overflow-hidden bg-ivory py-24 sm:py-32">
-    <div class="mx-auto max-w-4xl px-6 text-center">
+    <span
+      data-quote-watermark
+      aria-hidden="true"
+      class="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 select-none font-serif text-[16rem] leading-none text-champagne/[0.08] sm:text-[22rem]"
+    >
+      “
+    </span>
+    <div class="relative z-10 mx-auto max-w-4xl px-6 text-center">
       <FloralDivider />
 
       <p
+        data-quote-fade
         class="mt-6 text-[11px] font-medium uppercase tracking-[0.34em] text-champagne-dark"
       >
         {{ weddingConfig.wedding.sacredQuote.badge }}
@@ -23,12 +31,18 @@
         </span>
       </blockquote>
 
-      <p class="mx-auto mt-8 max-w-2xl text-sm leading-relaxed text-brown-soft sm:text-base">
+      <p
+        data-quote-fade
+        class="mx-auto mt-8 max-w-2xl text-sm leading-relaxed text-brown-soft sm:text-base"
+      >
         {{ weddingConfig.wedding.sacredQuote.reflection }}
       </p>
 
       <div class="mt-10 flex justify-center">
-        <div class="h-12 w-px bg-gradient-to-b from-champagne to-transparent" />
+        <div
+          data-quote-thread
+          class="h-12 w-px bg-gradient-to-b from-champagne to-transparent"
+        />
       </div>
     </div>
   </section>
@@ -51,7 +65,7 @@ const words = computed(() => {
 
 onMounted(() => {
   ctx = createGsapContext(rootEl, () => {
-    animateWordReveal(quoteEl.value, rootEl.value)
+    animateWordReveal(quoteEl.value, rootEl.value, rootEl.value)
   })
 })
 

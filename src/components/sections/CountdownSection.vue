@@ -3,6 +3,10 @@
     <div
       class="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_top,rgba(201,168,106,0.16),transparent_65%)]"
     />
+    <div
+      class="aurora-orb absolute left-1/2 top-1/4 h-72 w-72 -translate-x-1/2 rounded-full bg-champagne/15"
+      aria-hidden="true"
+    />
 
     <div class="relative z-10 mx-auto max-w-5xl px-6 text-center sm:px-10">
       <SectionHeading
@@ -17,10 +21,13 @@
           v-for="item in timeUnits"
           :key="item.label"
           data-flip-card
-          class="rounded-2xl border border-champagne/30 bg-ivory/5 px-4 py-7 backdrop-blur-md sm:py-9"
+          class="spotlight-card rounded-2xl border border-champagne/30 bg-ivory/5 px-4 py-7 backdrop-blur-md transition-colors duration-300 hover:border-champagne/55 sm:py-9"
+          @mousemove="onSpotlightMove"
         >
           <p class="font-serif text-5xl font-medium tracking-tight text-champagne-light sm:text-6xl">
-            {{ item.value }}
+            <Transition name="digit-flip" mode="out-in">
+              <span :key="item.value" class="inline-block">{{ item.value }}</span>
+            </Transition>
           </p>
           <p class="mt-2 text-[11px] uppercase tracking-[0.28em] text-cream/75">
             {{ item.label }}
@@ -32,7 +39,7 @@
         Hari bahagia kami telah tiba. Terima kasih telah merayakan bersama kami!
       </p>
 
-      <div class="mt-10 flex flex-wrap items-center justify-center gap-4">
+      <div ref="ctaWrapEl" class="mt-10 flex flex-wrap items-center justify-center gap-4">
         <AnimatedButton :href="googleCalendarUrl" :external="true" variant="primary">
           <CalendarPlus class="h-4 w-4" />
           <span>Simpan ke Google Calendar</span>
@@ -55,6 +62,7 @@ import { useCountdown } from '@/composables/useCountdown'
 import { buildGoogleCalendarUrl, downloadIcsFile } from '@/utils/calendar'
 import { padTwo } from '@/utils/formatters'
 import { useToast } from '@/composables/useToast'
+import { useSpotlight } from '@/composables/useSpotlight'
 import { createGsapContext } from '@/animations/gsapSetup'
 import { animateFlipCountdown } from '@/animations/choreographies'
 import SectionHeading from '@/components/ui/SectionHeading.vue'
@@ -62,10 +70,12 @@ import AnimatedButton from '@/components/ui/AnimatedButton.vue'
 
 const rootEl = ref(null)
 const cardsWrapEl = ref(null)
+const ctaWrapEl = ref(null)
 let ctx = null
 
 const { remaining } = useCountdown(() => weddingConfig.wedding.dateIso)
 const { showToast } = useToast()
+const { onSpotlightMove } = useSpotlight()
 
 const timeUnits = computed(() => [
   { label: 'Hari', value: padTwo(remaining.value.days) },
@@ -103,7 +113,7 @@ const handleDownloadIcs = () => {
 onMounted(() => {
   ctx = createGsapContext(rootEl, () => {
     const cards = cardsWrapEl.value?.querySelectorAll('[data-flip-card]')
-    animateFlipCountdown(cards, rootEl.value)
+    animateFlipCountdown(cards, rootEl.value, ctaWrapEl.value)
   })
 })
 
